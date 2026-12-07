@@ -140,6 +140,28 @@ export const PROJECTS = [
       { file: 'night', url: '?view=overview&night=1&motion=0', wait: 6000 },
     ],
   },
+  {
+    id: 'hy4-flash',
+    agent: 'OpenCode',
+    model: 'hy4 flash',
+    dir: ['OpenCode', 'Hy4-Flash'],
+    type: 'vite',
+    date: '2026-12-07',
+    rounds: '单轮交付 + 纯函数单测 + 本机浏览器冒烟测试',
+    stack: 'JavaScript · Three.js 0.180 · Vite 7（无框架）',
+    highlights: ['三塔十二弹射塔 · 216 缆索与九部循环轿厢', '塔侧连杆助推发射演示与阶段遥测', '程序化海面/天空 Shader · 昼夜切换与移动端构图'],
+    thumbShot: '海面全景默认机位',
+    thumbQuery: '?intro=0&motion=0&view=overview',
+    readmeShots: [
+      { file: 'overview', url: '?intro=0&motion=0&view=overview', wait: 9000 },
+      { file: 'base', url: '?intro=0&motion=0&view=base', wait: 7000 },
+      { file: 'tower', url: '?intro=0&motion=0&view=tower', wait: 7000 },
+      { file: 'climber', url: '?intro=0&motion=0&view=climber', wait: 7000 },
+      { file: 'station', url: '?intro=0&motion=0&view=station', wait: 7000 },
+      { file: 'launch', url: '?intro=0&motion=0&view=climber&launch=7.5', wait: 6000 },
+      { file: 'night', url: '?intro=0&motion=0&night=1&view=overview', wait: 6000 },
+    ],
+  },
 ];
 
 /** 项目源目录（projects/<agent>/<model>） */
