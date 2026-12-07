@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#111b21" />
+    <meta name="description" content="《流浪地球2》太空电梯的实时 3D 同人重建，探索海上基座、轿厢与方舟空间站。" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%2318242a'/%3E%3Cpath d='M16 4v22M12 9v13l-5 4m13-17v13l5 4M8 17h16' fill='none' stroke='%23ffbd82' stroke-width='1.6'/%3E%3C/svg%3E" />
+    <title>太空电梯 · 赤道升轨档案</title>
+  </head>
+  <body>
+    <main id="viewer" aria-label="太空电梯实时三维查看器">
+      <div id="stage"></div>
+      <div class="shade" aria-hidden="true"></div>
+      <header class="masthead">
+        <div class="identity"><svg viewBox="0 0 40 40" fill="none" aria-hidden="true"><circle cx="20" cy="20" r="19.5"/><path d="M20 7v26M15 11v15l-6 4m16-19v15l6 4M10 20h20M12 30h16"/></svg><div><strong>赤道升轨档案</strong><small>EQUATORIAL ASCENT ARCHIVE</small></div></div>
+        <div class="toolbar" aria-label="渲染与镜头控制">
+          <button id="light" type="button" aria-pressed="false" title="切换昼夜"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2"/></svg><span>晨光</span></button>
+          <button id="reset" type="button" title="复位镜头" aria-label="复位镜头"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/><circle cx="12" cy="12" r="2.5"/></svg></button>
+        </div>
+      </header>
+
+      <section class="intro" aria-labelledby="title">
+        <div class="eyebrow"><span></span> THE WANDERING EARTH II <b>/</b> 结构档案</div>
+        <h1 id="title">太空电梯</h1>
+        <p class="subtitle">SPACE ELEVATOR</p>
+        <p class="lede">从赤道海面出发，<br />沿缆索望向三万六千公里外的方舟。</p>
+      </section>
+
+      <aside class="route" aria-label="高度坐标示意">
+        <div class="micro">高度坐标 <span>非等比</span></div>
+        <ol>
+          <li data-level="end"><b>90,000 <small>km</small></b><span>末端配重</span></li>
+          <li data-level="orbit"><b>36,000 <small>km</small></b><span>方舟空间站</span></li>
+          <li data-level="sea" class="active"><b>00.00 <small>km</small></b><span>赤道海面</span></li>
+        </ol>
+      </aside>
+
+      <section class="readout" aria-label="当前观察点">
+        <div class="readout-head"><span id="section-number">01 / 04</span><span id="section-tag">SURFACE</span></div>
+        <h2 id="section-title" aria-live="polite">海上基座</h2>
+        <p id="section-copy">圆形海上平台由三根主塔锁定，从这里开始，216 根缆索延伸到太空。</p>
+        <div class="metrics" id="metrics"></div>
+        <div class="playback" id="playback" hidden>
+          <button id="play" type="button" aria-label="播放发射推演" title="播放发射推演">▶</button>
+          <label class="sequence" for="timeline"><span id="phase">待发</span><span id="elapsed">00.0 s</span><input id="timeline" aria-label="发射进度" type="range" min="0" max="14" step="0.05" value="0" /></label>
+        </div>
+      </section>
+
+      <footer class="dock">
+        <nav class="chapters" aria-label="观察点">
+          <button type="button" data-view="base" aria-pressed="true"><small>01</small><span>海上基座</span></button>
+          <button type="button" data-view="launch" aria-pressed="false"><small>02</small><span>发射塔</span></button>
+          <button type="button" data-view="cabin" aria-pressed="false"><small>03</small><span>轿厢</span></button>
+          <button type="button" data-view="orbit" aria-pressed="false"><small>04</small><span>方舟空间站</span></button>
+        </nav>
+        <div class="footnote"><span id="controls-hint">拖动旋转 <b>·</b> 滚轮缩放 <b>·</b> 右键平移</span><span>《流浪地球2》非官方同人重建</span></div>
+      </footer>
+
+      <div class="status" id="status" role="status">正在组装三维场景…</div>
+      <noscript><p class="status">启用 JavaScript 后即可加载三维场景。</p></noscript>
+    </main>
+    <script type="module" src="./src/main.js"></script>
+  </body>
+</html>

@@ -162,6 +162,25 @@ export const PROJECTS = [
       { file: 'night', url: '?intro=0&motion=0&night=1&view=overview', wait: 6000 },
     ],
   },
+  {
+    id: 'opencode-gpt62-sol',
+    agent: 'OpenCode',
+    model: 'GPT 6.2 Sol',
+    dir: ['OpenCode', 'GPT-6-2-Sol'],
+    type: 'vite',
+    date: '2026-12-07',
+    rounds: '首轮交付 + 3 轮本地复核',
+    stack: 'JavaScript · Three.js 0.180 · Vite 7（无框架）',
+    highlights: ['赤道海港三塔 · 216 根缆索与九部轿厢', '可暂停、拖动的发射推演 · 轿厢近距检查', '程序化晨光与夜航海面 · 双尺度方舟轨道'],
+    thumbShot: '赤道海港晨光',
+    thumbQuery: '?still=1',
+    readmeShots: [
+      { file: 'base', url: '?still=1', wait: 3100 },
+      { file: 'launch', url: '?view=launch&t=6.2&still=1', wait: 3100 },
+      { file: 'cabin', url: '?view=cabin&still=1', wait: 3100 },
+      { file: 'orbit', url: '?view=orbit&still=1', wait: 3100 },
+    ],
+  },
 ];
 
 /** 项目源目录（projects/<agent>/<model>） */

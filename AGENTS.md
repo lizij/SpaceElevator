@@ -25,13 +25,28 @@ dist/                   唯一部署产物（gitignore），可整体静态托�
 
 构建数据流：`registry + 各子项目 dist → 根 dist/projects/<Agent>/<Model>/ → 注入返回按钮 → 生成首页`。
 
+### 已登记实验
+
+以下为源码入口；首页和构建仍以 [`projects.registry.mjs`](projects.registry.mjs) 为准。
+
+| Agent | Model | 子项目 |
+| --- | --- | --- |
+| DeepSeek Harness | DeepSeek V4.1 Flash 1017 | [`projects/DeepSeek-Harness/DeepSeek-V4-1-Flash-1017/`](projects/DeepSeek-Harness/DeepSeek-V4-1-Flash-1017/) |
+| OpenCode | DeepSeek V4.1 Flash 1017 | [`projects/OpenCode/DeepSeek-V4-1-Flash-1017/`](projects/OpenCode/DeepSeek-V4-1-Flash-1017/) |
+| Trae | GPT 6 Astra | [`projects/Trae/GPT-6-Astra/`](projects/Trae/GPT-6-Astra/) |
+| OpenCode | Seed-Evolving | [`projects/OpenCode/Seed-Evolving/`](projects/OpenCode/Seed-Evolving/) |
+| Claude | Opus 5.5 | [`projects/Claude/Opus-5-5/`](projects/Claude/Opus-5-5/)（静态归档） |
+| OpenCode | GPT-6-1-Sol | [`projects/OpenCode/GPT-6-1-Sol/`](projects/OpenCode/GPT-6-1-Sol/) |
+| OpenCode | hy4 flash | [`projects/OpenCode/Hy4-Flash/`](projects/OpenCode/Hy4-Flash/) |
+| OpenCode | GPT 6.2 Sol | [`projects/OpenCode/GPT-6-2-Sol/`](projects/OpenCode/GPT-6-2-Sol/)（`opencode-gpt62-sol`；[三轮复核与命令](projects/OpenCode/GPT-6-2-Sol/README.md#三轮复核)） |
+
 ## 3. 环境
 
 - Node.js **22+**，npm。
 - 公共 npm registry（根 `.npmrc` 已固定 `https://registry.npmjs.org/`）；
   编排脚本安装子项目依赖时也显式传 `--registry`，因此不依赖任何本机/私有源配置。
-- 仅缩略图脚本用到 `playwright-core`（根 devDependency）与本机一个 Chromium/Chrome；
-  它不是运行时依赖，CI 部署不需要截图。
+- 截图工具与浏览器复核脚本用到 `playwright-core`（根 devDependency）与本机 Chromium/Chrome；
+  它不是运行时依赖，CI 部署不需要执行截图或浏览器复核。
 
 ## 4. 命令（在仓库根目录执行）
 
@@ -54,6 +69,7 @@ dist/                   唯一部署产物（gitignore），可整体静态托�
 2. 在 `projects.registry.mjs` 的 `PROJECTS` 末尾追加一条（字段含义见文件内注释）：
    `id / agent / model / dir / type / date / rounds / stack / highlights`，
    可选 `thumbQuery`（截图 URL 参数，如跳过开场）与 `extraEntries`（额外注入返回按钮的 html）。
+   同步更新本文件的「已登记实验」、`README.md` 和 `PROMPT.md` 中的实验索引。
 3. 运行 `npm run build`；另开终端 `npm run serve`；执行 `npm run thumbs <id>` 拍卡片缩略图；
    若配置了 `readmeShots`，再执行 `node scripts/capture-readme-shots.mjs <id>` 生成 README 效果图
    （输出到该项目 `docs/screenshots/`，并在其 README 用相对路径引用）；最后再 `npm run build`。
@@ -132,7 +148,7 @@ GitHub 强制要求在网页设置里选一次发布源，这一步**无法**由
 
 ## 9. 改动后的验收清单
 
-- [ ] `npm run build` 通过，5（或 N）个项目都汇总进 `dist/projects/`
+- [ ] `npm run build` 通过，注册表中的全部项目都汇总进 `dist/projects/`
 - [ ] `npm run audit` 0 命中；构建后再审产物可用 `node scripts/audit-sensitive.mjs --dist`
 - [ ] `npm run serve` 后：首页卡片齐全、缩略图加载；逐个进入作品，渲染与交互正常
 - [ ] 每个作品（及额外 html）顶部返回按钮能回到首页，含 `/<repo>/` 子路径场景
