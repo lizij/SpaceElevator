@@ -1,0 +1,571 @@
+:root {
+  --ink: #e9f1f7;
+  --ink-dim: #9fb3c2;
+  --line: rgba(170, 200, 225, 0.22);
+  --panel: rgba(8, 14, 21, 0.62);
+  --panel-strong: rgba(8, 14, 21, 0.82);
+  --accent: #7fd4ff;
+  --warn: #f0b23a;
+  --font: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Noto Sans SC', 'Microsoft YaHei', system-ui, sans-serif;
+  --mono: ui-monospace, 'SF Mono', 'JetBrains Mono', Menlo, Consolas, monospace;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  background: #050a10;
+  color: var(--ink);
+  font-family: var(--font);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* 舞台容器：contain: strict 使其尺寸只取决于视口，
+   避免 canvas 的固有像素尺寸在移动端反向撑大布局视口 */
+#stage {
+  position: fixed;
+  inset: 0;
+  contain: strict;
+  overflow: hidden;
+}
+
+#scene {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  touch-action: none;
+  outline: none;
+}
+
+#labels {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.hud {
+  position: fixed;
+  z-index: 5;
+  pointer-events: none;
+}
+
+.hud > *,
+.hud button,
+.hud input {
+  pointer-events: auto;
+}
+
+/* —— 标题 —— */
+.hud-title {
+  top: 16px;
+  left: 18px;
+  max-width: 46vw;
+  padding: 8px 26px 9px 12px;
+  border-radius: 12px;
+  background: linear-gradient(90deg, rgba(8, 14, 21, 0.66), rgba(8, 14, 21, 0.4) 68%, rgba(8, 14, 21, 0));
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.6);
+}
+
+.eyebrow {
+  margin: 0 0 4px;
+  font: 600 10.5px/1.2 var(--mono);
+  letter-spacing: 0.22em;
+  color: var(--accent);
+}
+
+.hud-title h1 {
+  margin: 0;
+  font-size: 26px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+}
+
+.hud-title h1 span {
+  margin-left: 8px;
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  color: rgba(233, 241, 247, 0.78);
+}
+
+.note {
+  margin: 6px 0 0;
+  font-size: 11.5px;
+  color: rgba(233, 241, 247, 0.74);
+}
+
+/* —— 视角预设 —— */
+.hud-views {
+  left: 18px;
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--panel);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+
+.hud-views button {
+  min-width: 76px;
+  padding: 7px 12px;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--ink-dim);
+  font: 600 12.5px/1 var(--font);
+  letter-spacing: 0.08em;
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.16s, color 0.16s, border-color 0.16s;
+}
+
+.hud-views button:hover,
+.hud-views button:focus-visible {
+  color: var(--ink);
+  background: rgba(127, 212, 255, 0.1);
+  outline: none;
+}
+
+.hud-views button[aria-current='true'] {
+  color: #06131c;
+  background: var(--accent);
+  border-color: transparent;
+}
+
+/* —— 工具 —— */
+.hud-tools {
+  top: 16px;
+  right: 18px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+}
+
+.seg {
+  display: flex;
+  padding: 3px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--panel);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+
+.seg button {
+  padding: 6px 12px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ink-dim);
+  font: 600 12px/1 var(--font);
+  letter-spacing: 0.06em;
+  cursor: pointer;
+}
+
+.seg button[aria-pressed='true'] {
+  color: #06131c;
+  background: var(--accent);
+}
+
+.toggles {
+  display: flex;
+  gap: 6px;
+}
+
+.chip {
+  padding: 6px 10px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--panel);
+  color: var(--ink-dim);
+  font: 600 11.5px/1 var(--font);
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+
+.chip[aria-pressed='true'] {
+  color: var(--ink);
+  border-color: rgba(127, 212, 255, 0.55);
+}
+
+.chip:hover,
+.chip:focus-visible,
+.seg button:focus-visible {
+  outline: 1px solid var(--accent);
+  outline-offset: 1px;
+}
+
+/* —— 信息卡 —— */
+.hud-info {
+  right: 18px;
+  top: 96px;
+  width: 268px;
+  padding: 12px 14px 10px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--panel);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+
+.hud-info h2 {
+  margin: 0 0 6px;
+  font-size: 15px;
+  letter-spacing: 0.08em;
+}
+
+.hud-info p {
+  margin: 0 0 8px;
+  font-size: 12px;
+  line-height: 1.6;
+  color: var(--ink-dim);
+}
+
+.hud-info dl {
+  margin: 0;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 3px 10px;
+  font-size: 11.5px;
+}
+
+.hud-info dt {
+  color: var(--ink-dim);
+}
+
+.hud-info dd {
+  margin: 0;
+  text-align: right;
+  font-family: var(--mono);
+  font-size: 11px;
+}
+
+/* —— 发射流程 —— */
+.hud-launch {
+  left: 50%;
+  bottom: 14px;
+  transform: translateX(-50%);
+  width: min(720px, calc(100vw - 28px));
+  padding: 10px 14px 8px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--panel-strong);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+.launch-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.play {
+  flex: none;
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: rgba(127, 212, 255, 0.12);
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.play svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.play:hover,
+.play:focus-visible {
+  outline: 1px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.phase {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  min-width: 132px;
+}
+
+.phase-idx {
+  font: 600 11px/1 var(--mono);
+  color: var(--accent);
+}
+
+.phase strong {
+  font-size: 15px;
+  letter-spacing: 0.08em;
+}
+
+.telemetry {
+  margin: 0 0 0 auto;
+  display: flex;
+  gap: 18px;
+}
+
+.telemetry div {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 3px;
+}
+
+.telemetry dt {
+  font-size: 10.5px;
+  color: var(--ink-dim);
+  letter-spacing: 0.1em;
+  white-space: nowrap;
+}
+
+.telemetry dd {
+  margin: 0;
+  min-width: 86px;
+  text-align: right;
+  font: 600 13px/1 var(--mono);
+  font-variant-numeric: tabular-nums;
+}
+
+#scrub {
+  width: 100%;
+  margin: 9px 0 5px;
+  height: 18px;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+
+.steps {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 4px;
+}
+
+.steps li {
+  padding-top: 4px;
+  border-top: 2px solid rgba(170, 200, 225, 0.2);
+  font-size: 10.5px;
+  color: var(--ink-dim);
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  transition: color 0.2s, border-color 0.2s;
+}
+
+.steps li.done {
+  border-color: rgba(127, 212, 255, 0.5);
+}
+
+.steps li.active {
+  color: var(--ink);
+  border-color: var(--accent);
+}
+
+.hint {
+  margin: 6px 0 0;
+  font-size: 10.5px;
+  color: var(--ink-dim);
+  text-align: center;
+  letter-spacing: 0.04em;
+}
+
+/* —— 结构标注 —— */
+.label {
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 8px 3px 6px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: rgba(6, 12, 18, 0.66);
+  font-size: 11px;
+  white-space: nowrap;
+  will-change: transform, opacity;
+  transition: opacity 0.2s;
+}
+
+.label i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 8px var(--accent);
+}
+
+.label b {
+  font-weight: 600;
+  letter-spacing: 0.06em;
+}
+
+.label span {
+  color: var(--ink-dim);
+  font-size: 10.5px;
+}
+
+/* —— 加载 —— */
+.hud-loading {
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: #050a10;
+  color: var(--ink-dim);
+  font-size: 13px;
+  letter-spacing: 0.2em;
+  transition: opacity 0.5s;
+  z-index: 20;
+}
+
+.hud-loading.hidden {
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* —— 移动端 —— */
+@media (max-width: 860px) {
+  .hud-title {
+    top: 46px;
+    left: 12px;
+    max-width: none;
+  }
+
+  .eyebrow {
+    display: none;
+  }
+
+  .hud-title h1 {
+    font-size: 19px;
+  }
+
+  .hud-title h1 span,
+  .note {
+    display: none;
+  }
+
+  .hud-tools {
+    top: 78px;
+    left: 10px;
+    right: 10px;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .seg button {
+    padding: 5px 8px;
+    font-size: 11px;
+  }
+
+  .chip {
+    padding: 5px 8px;
+    font-size: 10.5px;
+  }
+
+  .hud-info {
+    display: none;
+  }
+
+  .hud-views {
+    left: 50%;
+    top: auto;
+    bottom: 132px;
+    transform: translateX(-50%);
+    flex-direction: row;
+    max-width: calc(100vw - 16px);
+    overflow-x: auto;
+    padding: 5px;
+    scrollbar-width: none;
+  }
+
+  .hud-views::-webkit-scrollbar {
+    display: none;
+  }
+
+  .hud-views button {
+    min-width: 0;
+    padding: 6px 10px;
+    font-size: 12px;
+    white-space: nowrap;
+  }
+
+  .hud-launch {
+    bottom: 8px;
+    padding: 8px 10px 6px;
+  }
+
+  .launch-head {
+    gap: 8px;
+  }
+
+  .play {
+    width: 30px;
+    height: 30px;
+  }
+
+  .telemetry {
+    gap: 8px;
+  }
+
+  .telemetry dd {
+    min-width: 50px;
+    font-size: 12px;
+  }
+
+  .phase {
+    min-width: 0;
+    gap: 5px;
+  }
+
+  .phase strong {
+    font-size: 13px;
+    white-space: nowrap;
+  }
+
+  .steps li {
+    font-size: 9.5px;
+  }
+
+  .hint {
+    display: none;
+  }
+
+  .label span {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+  }
+}

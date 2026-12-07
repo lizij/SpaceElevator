@@ -181,6 +181,31 @@ export const PROJECTS = [
       { file: 'orbit', url: '?view=orbit&still=1', wait: 3100 },
     ],
   },
+  {
+    id: 'opencode-minimax-m4',
+    agent: 'OpenCode',
+    model: 'MiniMax M4',
+    dir: ['OpenCode', 'MiniMax-M4'],
+    type: 'vite',
+    date: '2026-12-07',
+    rounds: '单轮交付 + 纯函数单测 + 本机浏览器冒烟测试',
+    stack: 'JavaScript · Three.js 0.187 · Vite 8（无框架）',
+    highlights: [
+      '三塔十二组发射塔 · 216 根缆索与 9 部实例化轿厢',
+      '六步发射时间轴（可拖动）与蒸汽柱 / 尾焰 / 冲击波',
+      '晴空 / 黄昏 / 夜航三主题 · 天空预滤波环境反射 · 约 150 次绘制调用',
+    ],
+    thumbShot: '海面全景默认机位',
+    thumbQuery: '?intro=0&motion=0&t=0&view=overview',
+    readmeShots: [
+      { file: 'overview', url: '?intro=0&motion=0&t=0&view=overview', wait: 9000 },
+      { file: 'tower', url: '?intro=0&motion=0&t=0&view=tower', wait: 9000 },
+      { file: 'launch', url: '?intro=0&motion=0&t=13&view=tower', wait: 9000 },
+      { file: 'station', url: '?intro=0&motion=0&t=0&view=station', wait: 9000 },
+      { file: 'dusk', url: '?intro=0&motion=0&t=0&view=overview&theme=dusk', wait: 9000 },
+      { file: 'night', url: '?intro=0&motion=0&t=0&view=overview&theme=night', wait: 9000 },
+    ],
+  },
 ];
 
 /** 项目源目录（projects/<agent>/<model>） */
