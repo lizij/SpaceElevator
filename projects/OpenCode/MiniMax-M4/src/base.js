@@ -67,6 +67,7 @@ export function createBase(mats) {
 
   const baker = new Baker();
   const box = new THREE.BoxGeometry(1, 1, 1);
+  const pier = new THREE.CylinderGeometry(0.9, 1.1, 6, 10);
 
   // —— 环形防波堤：12 段桥体，段间留缺口（可单独断开）——
   const segs = S.breakwaterSegments;
@@ -141,10 +142,44 @@ export function createBase(mats) {
     at(2.4, top + 5.9, 0, 1.3, 1.1, 1.2, mats.cabin);
   }
 
+  // —— 远端岛屿与长栈桥（公开设定图：放射状长栈桥通向远处岛屿/陆地）——
+  const ISLAND_R = 96;
+  for (const deg of [30, 150, 270]) {
+    const a = (deg * Math.PI) / 180;
+    const R = 15 + rng() * 4;
+    const cx = Math.cos(a) * ISLAND_R;
+    const cz = Math.sin(a) * ISLAND_R;
+    baker.place(new THREE.CylinderGeometry(R, R + 4, 2.8, 22), mats.terrain, { p: [cx, 0.2, cz] });
+    for (let k = 0; k < 3; k++) {
+      const ra = rng() * TAU;
+      const rr = rng() * R * 0.45;
+      baker.place(new THREE.SphereGeometry(1, 14, 8), mats.terrain, {
+        p: [cx + Math.cos(ra) * rr, 1.3, cz + Math.sin(ra) * rr],
+        s: [R * (0.35 + rng() * 0.25), 1.6 + rng() * 1.8, R * (0.3 + rng() * 0.2)],
+      });
+    }
+    for (let k = 0; k < 6; k++) {
+      const ra = rng() * TAU;
+      const rr = R * (0.25 + rng() * 0.5);
+      baker.place(box, mats.cabin, {
+        p: [cx + Math.cos(ra) * rr, 1.6 + rng() * 0.6, cz + Math.sin(ra) * rr],
+        r: [0, rng() * 3, 0],
+        s: [2.5 + rng() * 4, 1.4 + rng() * 2.6, 2 + rng() * 3],
+      });
+    }
+    // 长栈桥（跨过环形防波堤上方）
+    const len = ISLAND_R - R - S.platformRadius + 1.5;
+    const mid = S.platformRadius + len / 2 - 0.8;
+    baker.place(box, mats.concrete, { p: [Math.cos(a) * mid, top + 0.55, Math.sin(a) * mid], r: [0, -a, 0], s: [len, 0.5, 4.2] });
+    for (let r = S.platformRadius + 8; r < ISLAND_R - R; r += 9) {
+      baker.at(pier, mats.hull, 1, 1, 1, Math.cos(a) * r, top - 2.4, Math.sin(a) * r);
+    }
+  }
+
   group.add(
     baker.build({
-      castShadow: [mats.concrete, mats.hazard, mats.cabin],
-      receiveShadow: [mats.concrete],
+      castShadow: [mats.concrete, mats.hazard, mats.cabin, mats.terrain],
+      receiveShadow: [mats.concrete, mats.terrain],
     }),
   );
 

@@ -2,8 +2,8 @@
   --ink: #e9f1f7;
   --ink-dim: #9fb3c2;
   --line: rgba(170, 200, 225, 0.22);
-  --panel: rgba(8, 14, 21, 0.62);
-  --panel-strong: rgba(8, 14, 21, 0.82);
+  --panel: rgba(8, 14, 21, 0.76);
+  --panel-strong: rgba(8, 14, 21, 0.88);
   --accent: #7fd4ff;
   --warn: #f0b23a;
   --font: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Noto Sans SC', 'Microsoft YaHei', system-ui, sans-serif;
@@ -70,7 +70,7 @@ body {
   max-width: 46vw;
   padding: 8px 26px 9px 12px;
   border-radius: 12px;
-  background: linear-gradient(90deg, rgba(8, 14, 21, 0.66), rgba(8, 14, 21, 0.4) 68%, rgba(8, 14, 21, 0));
+  background: linear-gradient(90deg, rgba(8, 14, 21, 0.8), rgba(8, 14, 21, 0.56) 68%, rgba(8, 14, 21, 0));
   text-shadow: 0 1px 6px rgba(0, 0, 0, 0.6);
 }
 
@@ -254,6 +254,7 @@ body {
   text-align: right;
   font-family: var(--mono);
   font-size: 11px;
+  overflow-wrap: anywhere;
 }
 
 /* —— 发射流程 —— */

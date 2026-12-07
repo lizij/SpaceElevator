@@ -53,8 +53,8 @@ export function createEffects() {
   pads.forEach((pad, pi) => {
     const mine = towers.filter((t) => t.tower === pad.tower);
     for (let i = 0; i < PER_PAD; i++) {
-      // 60% 来自工位底部（蒸汽云），40% 来自两侧发射塔（蒸汽柱）
-      const fromTower = i >= PER_PAD * 0.6;
+      // 60% 来自两侧发射塔（竖直蒸汽柱），40% 来自工位底部（蒸汽云）
+      const fromTower = i < PER_PAD * 0.6;
       const src = fromTower ? mine[i % mine.length] : pad;
       particles.push({
         pi,
@@ -70,8 +70,8 @@ export function createEffects() {
         vz: 0,
         age: 1,
         life: 1,
-        s0: 3 + rng() * 3,
-        s1: 7 + rng() * 8,
+        s0: 2.5 + rng() * 2.5,
+        s1: 5 + rng() * 6,
         active: false,
         seed: rng(),
       });
@@ -181,7 +181,8 @@ export function createEffects() {
         const p = particles[i];
         p.age += dt;
         if (p.age >= p.life) {
-          if (steam > 0.03 && rng() < steam * 0.3) respawn(p, steam);
+          // 重生概率按时间而非按帧计算，保证不同帧率下蒸汽量一致
+          if (steam > 0.03 && rng() < steam * 0.15 * dt) respawn(p, steam);
           else p.active = false;
         }
         if (!p.active) {
@@ -200,13 +201,13 @@ export function createEffects() {
         pos[i * 3 + 2] = p.z;
         const k = p.age / p.life;
         size[i] = p.s0 + (p.s1 - p.s0) * k;
-        alpha[i] = Math.min(1, p.age / 0.25) * Math.pow(1 - k, 1.4) * 0.26;
+        alpha[i] = Math.min(1, p.age / 0.25) * Math.pow(1 - k, 1.4) * 0.3;
       }
       geo.attributes.position.needsUpdate = true;
       geo.attributes.aAlpha.needsUpdate = true;
       geo.attributes.aSize.needsUpdate = true;
 
-      columnMat.opacity = steam * 0.24;
+      columnMat.opacity = steam * 0.2;
       for (const c of columns) {
         c.visible = steam > 0.01;
         c.scale.y = 0.55 + steam * 0.45 + Math.sin(time * 9 + c.position.x) * 0.02;

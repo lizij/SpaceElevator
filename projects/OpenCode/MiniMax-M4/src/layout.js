@@ -78,7 +78,10 @@ export function cableChannels() {
   return out;
 }
 
-/** 216 根缆索：位置 + 粗细（粗细不等） */
+/**
+ * 216 根缆索：位置 + 粗细（粗细不等）。
+ * 公开设定图中缆绳为深色主缆夹着醒目的红色细缆，因此每通道两侧各设一根红色信号/供电缆。
+ */
 export function cables(seed = 20260207) {
   const rng = mulberry32(seed);
   const list = [];
@@ -87,15 +90,17 @@ export function cables(seed = 20260207) {
       for (let row = 0; row < S.channelRows; row++) {
         const u = (col - (S.channelCols - 1) / 2) * S.cableSpacing;
         const v = (row - (S.channelRows - 1) / 2) * S.cableSpacing;
-        // 主承重缆（中间两列）更粗，其余为牵引/供电缆
+        // 主承重缆（中间两列）更粗；最外列的最外层为红色细缆
         const core = col === 2 || col === 3;
-        const radius = (core ? 0.085 : 0.045) + rng() * 0.045;
+        const red = (col === 0 || col === S.channelCols - 1) && (row === 0 || row === S.channelRows - 1);
+        const radius = red ? 0.022 + rng() * 0.008 : (core ? 0.05 : 0.028) + rng() * 0.026;
         list.push({
           index: list.length,
           channel: c.index,
           col,
           row,
           radius,
+          red,
           x: c.x + c.tx * u + c.nx * v,
           z: c.z + c.tz * u + c.nz * v,
         });

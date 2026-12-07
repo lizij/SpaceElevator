@@ -40,7 +40,7 @@ export function createLabels(container) {
           const x = (v.x * 0.5 + 0.5) * width;
           const y = (-v.y * 0.5 + 0.5) * height;
           for (const q of placed) {
-            if (Math.abs(q.x - x) < 96 && Math.abs(q.y - y) < 24) {
+            if (Math.abs(q.x - x) < 150 && Math.abs(q.y - y) < 26) {
               show = false;
               break;
             }

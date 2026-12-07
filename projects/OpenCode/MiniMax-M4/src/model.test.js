@@ -63,7 +63,11 @@ test('缆索：每通道 24 根、6×4 排布、粗细不等且确定性可复�
   assert.ok(radii.size > 20, '缆索粗细应各不相同');
   const min = Math.min(...list.map((c) => c.radius));
   const max = Math.max(...list.map((c) => c.radius));
-  assert.ok(min >= 0.045 && max <= 0.131, `粗细范围 ${min}–${max}`);
+  assert.ok(min >= 0.022 && max <= 0.077, `粗细范围 ${min}–${max}`);
+  // 红色细缆：每通道 4 根（两侧列的上下两层），共 36 根，且比主缆细
+  const red = list.filter((c) => c.red);
+  assert.equal(red.length, 9 * 4);
+  for (const c of red) assert.ok(c.radius < 0.031, '红色细缆应比主缆细');
 
   // 同一通道内缆索应聚成一束（直径 < 4 个单位）
   for (const ch of cableChannels()) {

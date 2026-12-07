@@ -158,14 +158,13 @@ const VIEWS = [
     facts: [
       ['发射塔', `${REAL.launchTowers} 组（每塔 4 组）`],
       ['连杆', '两侧各 2 根'],
-      ['流程', '连桥 → 移开 → 锁紧 → 点火 → 弹开'],
-    ],
+      ['流程', '连桥 → 移开 → 锁紧 → 点火 → 弹开'],    ],
   },
   {
     id: 'cabin',
     label: '轿厢',
     follow: 0,
-    pos: [pad0.x + 9, pad0.y + 6.5, pad0.z + 24],
+    pos: [pad0.x + 15, pad0.y + 4, pad0.z + 16],
     info: '轿厢的视觉语言取自建筑工地垂直升降机，外观参考飞机横向布局：座舱约占 1/5，其余为货舱；顶部四个抱缆模块夹住 24 根缆索。',
     facts: [
       ['轿厢', `${REAL.cabinCount} 部`],
@@ -176,9 +175,9 @@ const VIEWS = [
   {
     id: 'cables',
     label: '缆索',
-    pos: [ch0.x + 12, S.towerHeight + 30, ch0.z + 13],
-    target: [ch0.x, S.towerHeight + 24, ch0.z],
-    info: '每个通道 24 根粗细不等的碳纳米缆绳，9 个通道共 216 根；主承重缆更粗，两侧为牵引与供电缆。',
+    pos: [ch0.x + 30, S.towerHeight + 40, ch0.z + 34],
+    target: [ch0.x, S.towerHeight + 26, ch0.z],
+    info: '每个通道 24 根粗细不等的碳纳米缆绳，9 个通道共 216 根；主承重缆更粗，两侧夹着红色细缆。',
     facts: [
       ['缆索总数', `${REAL.cableCount} 根`],
       ['通道', `9 × ${S.cablesPerChannel} 根`],
@@ -200,7 +199,7 @@ const VIEWS = [
   {
     id: 'counterweight',
     label: '配重',
-    pos: [46, S.counterweightY + 16, 58],
+    pos: [24, S.counterweightY + 18, 26],
     target: [0, S.counterweightY, 0],
     info: '缆索尾端设置配重，使其与地球自转同步并绷紧缆索。配重与空间站之间为缆索上段。',
     facts: [
@@ -429,10 +428,18 @@ function frame(now) {
     controls.target.lerpVectors(tween.fromTarget, tween.toTarget, k);
     if (tween.t >= 1) tween.active = false;
   } else if (follow !== null) {
+    // 跟随：把轿厢的位移增量同时加到相机与目标上，保持用户当前的相对视角。
+    // 注意 tmp 会被 positionOf 复用，因此先取出增量再更新 lastFollow（否则 lastFollow 会被写成增量）。
     const p = cabins.positionOf(follow, tmp);
-    tmp.subVectors(p, lastFollow);
-    camera.position.add(tmp);
-    controls.target.add(tmp);
+    const dx = p.x - lastFollow.x;
+    const dy = p.y - lastFollow.y;
+    const dz = p.z - lastFollow.z;
+    camera.position.x += dx;
+    camera.position.y += dy;
+    camera.position.z += dz;
+    controls.target.x += dx;
+    controls.target.y += dy;
+    controls.target.z += dz;
     lastFollow.copy(p);
   }
   controls.update();
@@ -494,6 +501,12 @@ window.__SEV__ = {
     drawCalls: renderer.info.render.calls,
     triangles: renderer.info.render.triangles,
   }),
+  /** 立即渲染一帧（自动化测试与性能测量用） */
+  renderFrame: () => {
+    if (state.quality === 'high') composer.render();
+    else renderer.render(scene, camera);
+    renderer.getContext().finish();
+  },
   /** 立即渲染一帧并返回 PNG dataURL（自动化测试截图用） */
   renderNow: () => {
     if (state.quality === 'high') composer.render();
