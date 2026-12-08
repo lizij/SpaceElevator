@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>太空电梯 · 流浪地球2 同人 3D 还原（OpenCode × MiniMax M4）</title>
+    <meta name="description" content="《流浪地球2》太空电梯的非官方同人 Web 3D 重建：三塔十二组发射塔、216 根缆索、9 部轿厢、方舟空间站与配重。" />
+    <link rel="icon" href="./favicon.svg" />
+    <script type="module" crossorigin src="./assets/index-BnkJaNfv.js"></script>
+    <link rel="modulepreload" crossorigin href="./assets/three-7RbY7BT2.js">
+    <link rel="modulepreload" crossorigin href="./assets/three-addons-AAn7DZsf.js">
+    <link rel="stylesheet" crossorigin href="./assets/index-D51sbXK9.css">
+  </head>
+  <body>
+    <div id="stage">
+      <canvas id="scene" aria-label="太空电梯三维场景"></canvas>
+    </div>
+    <div id="labels" aria-hidden="true"></div>
+
+    <header class="hud hud-title">
+      <p class="eyebrow">THE WANDERING EARTH II · SPACE ELEVATOR</p>
+      <h1>太空电梯 <span>结构还原</span></h1>
+      <p class="note">非官方同人重建 · 场景为非等比例示意（缆索纵向压缩）</p>
+    </header>
+
+    <nav class="hud hud-views" id="views" aria-label="视角预设"></nav>
+
+    <aside class="hud hud-tools" aria-label="显示选项">
+      <div class="seg" id="themes" role="group" aria-label="光照主题"></div>
+      <div class="toggles">
+        <button type="button" id="toggle-labels" class="chip" aria-pressed="true">结构标注</button>
+        <button type="button" id="toggle-motion" class="chip" aria-pressed="true">轿厢运行</button>
+        <button type="button" id="toggle-quality" class="chip" aria-pressed="true">高画质</button>
+      </div>
+    </aside>
+
+    <aside class="hud hud-info" id="info" aria-live="polite">
+      <h2 id="info-title">全景</h2>
+      <p id="info-body"></p>
+      <dl id="info-facts"></dl>
+    </aside>
+
+    <section class="hud hud-launch" aria-label="发射流程">
+      <div class="launch-head">
+        <button type="button" id="play" class="play" aria-label="暂停发射演示">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path id="play-icon" d="M8 5v14M16 5v14" /></svg>
+        </button>
+        <div class="phase">
+          <span class="phase-idx" id="phase-idx">1/6</span>
+          <strong id="phase-name">连桥对接</strong>
+        </div>
+        <dl class="telemetry">
+          <div><dt>高度 km</dt><dd id="tm-alt">0</dd></div>
+          <div><dt>速度 km/s</dt><dd id="tm-speed">0.00</dd></div>
+          <div><dt>过载 G</dt><dd id="tm-g">1.0</dd></div>
+        </dl>
+      </div>
+      <input type="range" id="scrub" min="0" max="30" step="0.05" value="0" aria-label="发射时间轴" />
+      <ol class="steps" id="steps"></ol>
+      <p class="hint">拖动旋转 · 滚轮 / 双指缩放 · 右键平移 · 读数为示意</p>
+    </section>
+
+    <div class="hud hud-loading" id="loading" role="status">正在构建场景…</div>
+
+  <!-- data-se-hub-chrome: 合集返回按钮（构建时注入） -->
+<style>
+  #se-back-home{position:fixed;top:10px;left:50%;transform:translateX(-50%);z-index:2147483000;
+    display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;
+    min-width:32px;height:32px;padding:0 9px;border-radius:999px;text-decoration:none;
+    color:#e8f1f7;font:600 12px/1 -apple-system,"PingFang SC","Noto Sans SC",system-ui,sans-serif;letter-spacing:.04em;
+    background:rgba(8,14,20,.45);border:1px solid rgba(180,205,225,.25);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+    box-shadow:0 3px 14px rgba(0,0,0,.3);opacity:.55;overflow:hidden;white-space:nowrap;
+    transition:opacity .2s,background .2s,border-color .2s;cursor:pointer;user-select:none;-webkit-user-select:none;touch-action:none}
+  #se-back-home:hover,#se-back-home:focus-visible{opacity:1;background:rgba(22,34,46,.85);border-color:rgba(255,255,255,.55);outline:none}
+  #se-back-home svg{width:14px;height:14px;flex:none}
+  #se-back-home .se-bh-txt{max-width:0;opacity:0;margin-left:0;transition:max-width .22s ease,opacity .18s ease,margin-left .22s ease}
+  #se-back-home:hover .se-bh-txt,#se-back-home:focus-visible .se-bh-txt{max-width:120px;opacity:1;margin-left:7px}
+</style>
+<a id="se-back-home" href="../../../index.html" aria-label="返回合集首页" title="返回合集首页">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+  <span class="se-bh-txt">合集首页</span>
+</a></body>
+</html>
