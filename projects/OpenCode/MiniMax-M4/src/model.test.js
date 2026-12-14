@@ -20,6 +20,12 @@ import {
   stationDockY,
   CYCLE_TOTAL,
   towerInradius,
+  crownBeams,
+  ringBraces,
+  ringArcs,
+  cabinFootprint,
+  RING,
+  CENTER_TOWER_H,
 } from './layout.js';
 import { PHASES, LAUNCH_DURATION, launchState, phaseIndexAt, PEAK_G } from './timeline.js';
 
@@ -199,4 +205,68 @@ test('发射状态：越界与非法输入被钳制', () => {
   assert.equal(launchState(999).t, LAUNCH_DURATION);
   assert.equal(launchState(Number.NaN).t, 0);
   assert.equal(launchState(Infinity).t, LAUNCH_DURATION);
+});
+
+/** 点到线段的水平距离（xz 平面） */
+function segDist(px, pz, a, b) {
+  const dx = b[0] - a[0];
+  const dz = b[2] - a[2];
+  const len2 = dx * dx + dz * dz;
+  const u = len2 === 0 ? 0 : Math.min(1, Math.max(0, ((px - a[0]) * dx + (pz - a[2]) * dz) / len2));
+  return Math.hypot(px - (a[0] + dx * u), pz - (a[2] + dz * u));
+}
+
+/** 角度差（弧度，规整到 [0, π]） */
+function angDiff(a, b) {
+  const d = Math.abs(a - b) % (Math.PI * 2);
+  return d > Math.PI ? Math.PI * 2 - d : d;
+}
+
+test('结构件不与轿厢通道冲突（轿厢从发射位升到空间站，途中不得穿过任何结构）', () => {
+  const tracks = cabinTracks();
+  const fp = cabinFootprint();
+  const yLo = padRestY();
+  const yHi = stationDockY();
+  assert.ok(fp > S.cabinSize.w / 2, '占用半径应包含四角外挂模块');
+
+  // 1) 冠梁与斜撑：水平距离必须大于轿厢占用半径
+  const segments = [
+    ...crownBeams().map((b) => ({ ...b, name: '冠梁' })),
+    ...ringBraces().map((b) => ({ ...b, name: '平台斜撑' })),
+  ];
+  assert.ok(segments.length >= 12, '冠梁 3 根 + 斜撑 12 根');
+  for (const seg of segments) {
+    const [y0, y1] = [Math.min(seg.a[1], seg.b[1]), Math.max(seg.a[1], seg.b[1])];
+    if (y1 < yLo || y0 > yHi) continue; // 不在轿厢行程内
+    for (const t of tracks) {
+      const d = segDist(t.x, t.z, seg.a, seg.b) - seg.thick / 2;
+      assert.ok(d > fp, `${seg.name} 与轿厢轨道 ${t.index} 水平距离 ${d.toFixed(2)} ≤ 占用半径 ${fp.toFixed(2)}`);
+    }
+  }
+
+  // 2) 弧形平台：轿厢足迹的角度范围不得与弧段重叠
+  const arcs = ringArcs();
+  assert.equal(arcs.length, 3);
+  for (const arc of arcs) {
+    for (const t of tracks) {
+      const r = Math.hypot(t.x, t.z);
+      if (r + fp < RING.in || r - fp > RING.out) continue; // 径向不相交
+      const half = Math.asin(Math.min(1, fp / r));
+      const gap = angDiff(Math.atan2(t.z, t.x), arc.center) - (arc.end - arc.center) - half;
+      assert.ok(gap > 0, `弧形平台与轿厢轨道 ${t.index} 角度间隙 ${gap.toFixed(3)} rad ≤ 0`);
+    }
+  }
+
+  // 3) 发射塔：塔身（半对角线）不得进入轿厢占用半径
+  const ltHalf = 1.3 * Math.SQRT2;
+  for (const lt of launchTowers()) {
+    for (const t of tracks) {
+      const d = Math.hypot(lt.x - t.x, lt.z - t.z) - ltHalf;
+      assert.ok(d > fp, `发射塔 ${lt.index} 与轿厢轨道 ${t.index} 距离 ${d.toFixed(2)} ≤ ${fp.toFixed(2)}`);
+    }
+  }
+
+  // 4) 平台高度应高于发射塔顶（避免与发射塔相交）
+  assert.ok(RING.y - 0.7 > S.launchTowerHeight + 1.2, '弧形平台底面应高于发射塔顶');
+  assert.ok(CENTER_TOWER_H > S.towerHeight, '中央塔应略高于主塔');
 });

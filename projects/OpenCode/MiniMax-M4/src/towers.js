@@ -15,18 +15,18 @@ import {
   mainTowers,
   towerCorners,
   towerCircumradius,
-
   cableChannels,
   launchTowers,
   launchPads,
+  crownBeams,
+  ringBraces,
+  ringArcs,
+  RING,
+  CENTER_TOWER_H,
   TAU,
 } from './layout.js';
 import { Baker } from './merge.js';
-
-const CENTER_TOWER_H = 92; // 中央塔略高于主塔
-const RING_Y = 62; // 中层环形平台高度（高于发射塔顶，轿厢从平台内孔穿过）
-const RING_IN = 10;
-const RING_OUT = 24;
+import { ringSector } from './base.js';
 
 /** 杆件收集器：把大量桁架杆件合并为一个 InstancedMesh */
 class Members {
@@ -245,32 +245,14 @@ export function createTowers(mats) {
   }
   // 中央塔
   addSquareTruss(members, 0, 0, 1.7, S.deckY, CENTER_TOWER_H, 22, 0.4, 0.16);
-  // 塔顶冠梁：中央塔 → 三根主塔的斜梁 + 相邻主塔之间的环梁
-  for (const t of towers) {
-    members.add([0, CENTER_TOWER_H - 3, 0], [t.x, S.towerHeight - 4, t.z], 0.5);
-    const next = towers[(t.index + 1) % 3];
-    members.add([t.x, S.towerHeight - 4, t.z], [next.x, S.towerHeight - 4, next.z], 0.42);
-  }
-  // 中层环形平台的外倾斜撑：沿塔角方向（避开塔面方向的轿厢通道）
-  const rc = towerCircumradius();
-  for (const t of towers) {
-    for (let k = 0; k < 3; k++) {
-      const a = t.angle + Math.PI / 3 + (k * TAU) / 3;
-      const x0 = t.x + Math.cos(a) * (rc + 0.2);
-      const z0 = t.z + Math.sin(a) * (rc + 0.2);
-      const x1 = t.x + Math.cos(a) * RING_OUT;
-      const z1 = t.z + Math.sin(a) * RING_OUT;
-      members.add([x0, RING_Y + 13, z0], [x1, RING_Y, z1], 0.55);
-      // 平台下方的斜撑（平台外缘 → 甲板）
-      const x2 = t.x + Math.cos(a) * (RING_OUT - 2);
-      const z2 = t.z + Math.sin(a) * (RING_OUT - 2);
-      members.add([x2, RING_Y - 0.6, z2], [t.x + Math.cos(a) * 30, S.deckY, t.z + Math.sin(a) * 30], 0.4);
-    }
-  }
+  // 塔顶冠梁与平台斜撑（纯函数定义见 layout.js，单测校验其不与轿厢通道冲突）
+  for (const beam of crownBeams()) members.add(beam.a, beam.b, beam.thick);
+  for (const brace of ringBraces()) members.add(brace.a, brace.b, brace.thick);
   group.add(members.build(mats.steel));
 
   // —— 静态实体部件按材质合批 ——
   const baker = new Baker();
+  const rc = towerCircumradius();
   const coreH = S.towerHeight - S.deckY - 1.2;
   for (const t of towers) {
     // 主塔内芯（浅色面板三棱柱）
@@ -304,31 +286,20 @@ export function createTowers(mats) {
       baker.place(box, mats.steel, { p: [t.x + nx * 2.2, y, t.z + nz * 2.2], r: [0, rot, 0], s: [2.6, 0.25, 2.2] });
     }
   }
-  // 中层环形平台（六边形环）+ 护栏灯
-  const ring = new THREE.LatheGeometry(
-    [
-      new THREE.Vector2(RING_IN, -0.7),
-      new THREE.Vector2(RING_OUT, -0.7),
-      new THREE.Vector2(RING_OUT, 0.7),
-      new THREE.Vector2(RING_IN, 0.7),
-      new THREE.Vector2(RING_IN, -0.7),
-    ],
-    6,
-  ).toNonIndexed();
-  ring.computeVertexNormals();
-  baker.at(ring, mats.cabin, 1, 1, 1, 0, RING_Y, 0);
-  for (let i = 0; i < 6; i++) {
-    const a = (i / 6) * TAU + TAU / 12;
-    baker.at(box, mats.lampWarm, 0.4, 0.3, 0.4, Math.cos(a) * (RING_OUT - 0.4), RING_Y + 1.0, Math.sin(a) * (RING_OUT - 0.4));
+  // 中层环形平台：3 段弧形平台（避开轿厢通道与发射塔）+ 护栏灯
+  for (const arc of ringArcs()) {
+    baker.add(ringSector(RING.in, RING.out, arc.start, arc.end, 1.4, RING.y + 0.7), mats.cabin);
+    for (const da of [-0.6, 0, 0.6]) {
+      const a = arc.center + da * RING.half;
+      baker.at(box, mats.lampWarm, 0.4, 0.3, 0.4, Math.cos(a) * (RING.out - 0.4), RING.y + 1.0, Math.sin(a) * (RING.out - 0.4));
+    }
   }
   group.add(
     baker.build({
-      castShadow: [mats.panelWhite, mats.dark, mats.steel, mats.concrete],
-      receiveShadow: [mats.panelWhite, mats.hull, mats.concrete],
+      castShadow: [mats.panelWhite, mats.dark, mats.steel, mats.cabin],
+      receiveShadow: [mats.panelWhite, mats.hull, mats.cabin],
     }),
   );
-
-
 
   // —— 斜拉索 ——
   const linePts = [];

@@ -98,15 +98,16 @@ export function createStation(mats) {
   }
 
   // —— 9 个对接舱（与 9 条轿厢轨道一一对应）——
+  // 对接舱与环形桁架整体位于停靠轿厢的顶部之上（轿厢顶约 dockY + 1.8），避免穿插
   const dockY = stationDockY() - S.stationY;
   for (const ch of cableChannels()) {
     const rot = -(ch.angle + Math.PI / 2);
-    baker.place(box, mats.steelLight, { p: [ch.x, dockY, ch.z], r: [0, rot, 0], s: [3.0, 2.2, 2.6] });
-    baker.place(box, mats.hazard, { p: [ch.x, dockY - 1.2, ch.z], r: [0, rot, 0], s: [3.4, 0.4, 3.0] });
-    at(box, mats.lampCyan, 0.4, 0.4, 0.4, ch.x + ch.nx * 1.7, dockY + 0.4, ch.z + ch.nz * 1.7);
+    baker.place(box, mats.steelLight, { p: [ch.x, dockY + 2.6, ch.z], r: [0, rot, 0], s: [3.0, 2.2, 2.6] });
+    baker.place(box, mats.hazard, { p: [ch.x, dockY + 1.45, ch.z], r: [0, rot, 0], s: [3.4, 0.4, 3.0] });
+    at(box, mats.lampCyan, 0.4, 0.4, 0.4, ch.x + ch.nx * 1.7, dockY + 3.0, ch.z + ch.nz * 1.7);
   }
   // 支撑对接舱的环形桁架
-  at(latheRect(21.5, 23.5, 0.7, 64), mats.steel, 1, 1, 1, 0, dockY + 1.6, 0);
+  at(latheRect(21.5, 23.5, 0.7, 64), mats.steel, 1, 1, 1, 0, dockY + 3.0, 0);
   for (let i = 0; i < 6; i++) {
     const a = (i / 6) * TAU + 0.3;
     baker.place(box, mats.steel, { p: [Math.cos(a) * 14.5, dockY + 6, Math.sin(a) * 14.5], r: [0, -a, -0.5], s: [16, 0.6, 0.6] });

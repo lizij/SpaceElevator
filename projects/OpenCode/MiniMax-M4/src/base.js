@@ -8,7 +8,7 @@ import { S } from './config.js';
 import { TAU, mulberry32 } from './layout.js';
 import { Baker } from './merge.js';
 
-function ringSector(rIn, rOut, a0, a1, height, top) {
+export function ringSector(rIn, rOut, a0, a1, height, top) {
   const shape = new THREE.Shape();
   shape.absarc(0, 0, rOut, a0, a1, false);
   shape.absarc(0, 0, rIn, a1, a0, true);

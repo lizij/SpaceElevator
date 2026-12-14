@@ -14,7 +14,7 @@ import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = dirname(fileURLToPath(new URL('../package.json', import.meta.url)));
-const PORT = Number(process.env.SE_PORT || 4180);
+const PORT = Number(process.env.SE_PORT || 4184);
 const BASE = `http://127.0.0.1:${PORT}/`;
 const OUT = join(ROOT, '.runtime');
 const SHOTS = join(OUT, 'screenshots');

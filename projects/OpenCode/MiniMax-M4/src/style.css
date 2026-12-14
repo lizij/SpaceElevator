@@ -51,6 +51,16 @@ body {
   overflow: hidden;
 }
 
+/* 循环复位时的淡入淡出遮罩（位于界面之下，不遮挡 HUD） */
+#fade {
+  position: fixed;
+  inset: 0;
+  z-index: 4;
+  background: #050a10;
+  opacity: 0;
+  pointer-events: none;
+}
+
 .hud {
   position: fixed;
   z-index: 5;

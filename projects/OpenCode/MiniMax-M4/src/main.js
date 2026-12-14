@@ -32,14 +32,16 @@ import { createEffects } from './effects.js';
 import { createLabels } from './labels.js';
 import { createUI } from './ui.js';
 import { launchState, LAUNCH_DURATION } from './timeline.js';
-import { launchPads, cableChannels, mainTowers, launchTowers, stationDockY } from './layout.js';
+import { launchPads, cableChannels, mainTowers, launchTowers } from './layout.js';
 
 const params = new URLSearchParams(location.search);
 const canvas = document.getElementById('scene');
+const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
 
 const state = {
   time: 0,
   launchT: 0,
+  cycles: 0,
   playing: !params.has('t'),
   motion: params.get('motion') !== '0',
   theme: THEMES[params.get('theme')] ? params.get('theme') : 'day',
@@ -121,7 +123,6 @@ composer.addPass(new OutputPass());
 const pads = launchPads();
 const pad0 = pads[0];
 const ch0 = cableChannels()[0];
-const tower0 = mainTowers()[0];
 const lt0 = launchTowers()[0];
 
 const VIEWS = [
@@ -158,7 +159,8 @@ const VIEWS = [
     facts: [
       ['发射塔', `${REAL.launchTowers} 组（每塔 4 组）`],
       ['连杆', '两侧各 2 根'],
-      ['流程', '连桥 → 移开 → 锁紧 → 点火 → 弹开'],    ],
+      ['流程', '连桥 → 移开 → 锁紧 → 点火 → 弹开'],
+    ],
   },
   {
     id: 'cabin',
@@ -216,6 +218,10 @@ const ui = createUI({
   themes: THEME_ORDER.map((id) => ({ id, name: THEMES[id].name })),
   onView: (id) => goView(id, true),
   onTheme: (id) => applyTheme(id),
+  onCycleTheme: () => {
+    const i = THEME_ORDER.indexOf(state.theme);
+    applyTheme(THEME_ORDER[(i + 1) % THEME_ORDER.length]);
+  },
   onToggleLabels: () => {
     state.labels = !state.labels;
     labels.setEnabled(state.labels);
@@ -247,25 +253,34 @@ ui.setPlaying(state.playing);
 // —— 结构标注（添加顺序即优先级：过近时先添加的保留）——
 const labels = createLabels(document.getElementById('labels'));
 const v3 = (x, y, z) => new THREE.Vector3(x, y, z);
+// 锚点向量预先分配，避免每帧创建临时对象
+const anchor = {
+  station: v3(0, S.stationY + 46, 0),
+  counterweight: v3(0, S.counterweightY + 20, 0),
+  cables: v3(ch0.x, S.towerHeight + 58, ch0.z),
+  launchTower: v3(lt0.x, S.launchTowerHeight + 2.5, lt0.z),
+  base: v3(0, S.deckY + 1, 0),
+  cabin: v3(0, 0, 0),
+};
 labels.add({
   id: 'station',
   title: '方舟空间站',
   sub: `约 ${REAL.stationKm / 10000} 万 km`,
-  getPos: () => v3(0, S.stationY + 46, 0),
+  getPos: () => anchor.station,
   maxDist: 2400,
 });
 labels.add({
   id: 'counterweight',
   title: '配重',
   sub: `约 ${REAL.counterweightKm / 10000} 万 km`,
-  getPos: () => v3(0, S.counterweightY + 20, 0),
+  getPos: () => anchor.counterweight,
   maxDist: 2400,
 });
 labels.add({
   id: 'cables',
   title: '缆索',
   sub: `${REAL.cableCount} 根碳纳米缆绳`,
-  getPos: () => v3(ch0.x, S.towerHeight + 58, ch0.z),
+  getPos: () => anchor.cables,
   minDist: 30,
   maxDist: 1200,
 });
@@ -273,7 +288,7 @@ labels.add({
   id: 'cabin',
   title: '轿厢',
   sub: `共 ${REAL.cabinCount} 部`,
-  getPos: () => cabins.positionOf(0),
+  getPos: () => cabins.positionOf(0, anchor.cabin),
   minDist: 12,
   maxDist: 700,
 });
@@ -281,19 +296,20 @@ labels.add({
   id: 'launch-tower',
   title: '发射塔',
   sub: `共 ${REAL.launchTowers} 组`,
-  getPos: () => v3(lt0.x, S.launchTowerHeight + 2.5, lt0.z),
+  getPos: () => anchor.launchTower,
   maxDist: 260,
 });
 for (const t of mainTowers()) {
+  const pos = v3(t.x, S.towerHeight + 3, t.z);
   labels.add({
     id: `tower-${t.index}`,
     title: `主塔 ${'ABC'[t.index]}`,
     sub: `高约 ${REAL.baseHeightKm} km`,
-    getPos: () => v3(t.x, S.towerHeight + 3, t.z),
+    getPos: () => pos,
     maxDist: 900,
   });
 }
-labels.add({ id: 'base', title: '海上基座', sub: `直径约 ${REAL.baseDiameterKm} km`, getPos: () => v3(0, S.deckY + 1, 0), maxDist: 520 });
+labels.add({ id: 'base', title: '海上基座', sub: `直径约 ${REAL.baseDiameterKm} km`, getPos: () => anchor.base, maxDist: 520 });
 labels.setEnabled(state.labels);
 
 // —— 主题 ——
@@ -409,7 +425,10 @@ function frame(now) {
   if (state.motion) state.time += dt;
   if (state.playing) {
     state.launchT += dt;
-    if (state.launchT > LAUNCH_DURATION + 3) state.launchT = 0;
+    if (state.launchT > LAUNCH_DURATION + 3) {
+      state.launchT = 0;
+      state.cycles++;
+    }
   }
   const ls = launchState(state.launchT);
 
@@ -447,7 +466,7 @@ function frame(now) {
 
   sky.update(state.time, camera);
   labels.update(camera, stage.clientWidth, stage.clientHeight);
-  ui.update(ls);
+  ui.update(ls, state.launchT, state.cycles);
 
   if (state.quality === 'high') composer.render();
   else renderer.render(scene, camera);
@@ -462,8 +481,8 @@ resize();
 
 const startView = VIEWS.find((v) => v.id === params.get('view')) ? params.get('view') : 'overview';
 goView(startView, false);
-if (params.get('intro') !== '0') {
-  // 开场：从海面低机位推升到预设机位
+if (params.get('intro') !== '0' && !reducedMotion) {
+  // 开场：从海面低机位推升到预设机位（系统开启“减少动态效果”时跳过）
   const toPos = camera.position.clone();
   const toTarget = controls.target.clone();
   camera.position.set(toPos.x * 1.5, 5, toPos.z * 1.5);
@@ -471,6 +490,12 @@ if (params.get('intro') !== '0') {
   controls.update();
   startTween(toPos, toTarget, 3.4);
 }
+
+// WebGL 上下文丢失时给出提示（移动端切后台/显存不足时可能发生）
+canvas.addEventListener('webglcontextlost', (e) => {
+  e.preventDefault();
+  ui.showError('WebGL 上下文丢失，请刷新页面重新加载场景。');
+});
 
 requestAnimationFrame((t) => {
   clock.last = t;
