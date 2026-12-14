@@ -32,14 +32,16 @@ import { createEffects } from './effects.js';
 import { createLabels } from './labels.js';
 import { createUI } from './ui.js';
 import { launchState, LAUNCH_DURATION } from './timeline.js';
-import { launchPads, cableChannels, mainTowers, launchTowers, stationDockY } from './layout.js';
+import { launchPads, cableChannels, mainTowers, launchTowers } from './layout.js';
 
 const params = new URLSearchParams(location.search);
 const canvas = document.getElementById('scene');
+const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
 
 const state = {
   time: 0,
   launchT: 0,
+  cycles: 0,
   playing: !params.has('t'),
   motion: params.get('motion') !== '0',
   theme: THEMES[params.get('theme')] ? params.get('theme') : 'day',
@@ -121,7 +123,6 @@ composer.addPass(new OutputPass());
 const pads = launchPads();
 const pad0 = pads[0];
 const ch0 = cableChannels()[0];
-const tower0 = mainTowers()[0];
 const lt0 = launchTowers()[0];
 
 const VIEWS = [
@@ -165,7 +166,7 @@ const VIEWS = [
     id: 'cabin',
     label: '轿厢',
     follow: 0,
-    pos: [pad0.x + 9, pad0.y + 6.5, pad0.z + 24],
+    pos: [pad0.x + 15, pad0.y + 4, pad0.z + 16],
     info: '轿厢的视觉语言取自建筑工地垂直升降机，外观参考飞机横向布局：座舱约占 1/5，其余为货舱；顶部四个抱缆模块夹住 24 根缆索。',
     facts: [
       ['轿厢', `${REAL.cabinCount} 部`],
@@ -176,9 +177,9 @@ const VIEWS = [
   {
     id: 'cables',
     label: '缆索',
-    pos: [ch0.x + 12, S.towerHeight + 30, ch0.z + 13],
-    target: [ch0.x, S.towerHeight + 24, ch0.z],
-    info: '每个通道 24 根粗细不等的碳纳米缆绳，9 个通道共 216 根；主承重缆更粗，两侧为牵引与供电缆。',
+    pos: [ch0.x + 30, S.towerHeight + 40, ch0.z + 34],
+    target: [ch0.x, S.towerHeight + 26, ch0.z],
+    info: '每个通道 24 根粗细不等的碳纳米缆绳，9 个通道共 216 根；主承重缆更粗，两侧夹着红色细缆。',
     facts: [
       ['缆索总数', `${REAL.cableCount} 根`],
       ['通道', `9 × ${S.cablesPerChannel} 根`],
@@ -200,7 +201,7 @@ const VIEWS = [
   {
     id: 'counterweight',
     label: '配重',
-    pos: [46, S.counterweightY + 16, 58],
+    pos: [24, S.counterweightY + 18, 26],
     target: [0, S.counterweightY, 0],
     info: '缆索尾端设置配重，使其与地球自转同步并绷紧缆索。配重与空间站之间为缆索上段。',
     facts: [
@@ -217,6 +218,10 @@ const ui = createUI({
   themes: THEME_ORDER.map((id) => ({ id, name: THEMES[id].name })),
   onView: (id) => goView(id, true),
   onTheme: (id) => applyTheme(id),
+  onCycleTheme: () => {
+    const i = THEME_ORDER.indexOf(state.theme);
+    applyTheme(THEME_ORDER[(i + 1) % THEME_ORDER.length]);
+  },
   onToggleLabels: () => {
     state.labels = !state.labels;
     labels.setEnabled(state.labels);
@@ -248,25 +253,34 @@ ui.setPlaying(state.playing);
 // —— 结构标注（添加顺序即优先级：过近时先添加的保留）——
 const labels = createLabels(document.getElementById('labels'));
 const v3 = (x, y, z) => new THREE.Vector3(x, y, z);
+// 锚点向量预先分配，避免每帧创建临时对象
+const anchor = {
+  station: v3(0, S.stationY + 46, 0),
+  counterweight: v3(0, S.counterweightY + 20, 0),
+  cables: v3(ch0.x, S.towerHeight + 58, ch0.z),
+  launchTower: v3(lt0.x, S.launchTowerHeight + 2.5, lt0.z),
+  base: v3(0, S.deckY + 1, 0),
+  cabin: v3(0, 0, 0),
+};
 labels.add({
   id: 'station',
   title: '方舟空间站',
   sub: `约 ${REAL.stationKm / 10000} 万 km`,
-  getPos: () => v3(0, S.stationY + 46, 0),
+  getPos: () => anchor.station,
   maxDist: 2400,
 });
 labels.add({
   id: 'counterweight',
   title: '配重',
   sub: `约 ${REAL.counterweightKm / 10000} 万 km`,
-  getPos: () => v3(0, S.counterweightY + 20, 0),
+  getPos: () => anchor.counterweight,
   maxDist: 2400,
 });
 labels.add({
   id: 'cables',
   title: '缆索',
   sub: `${REAL.cableCount} 根碳纳米缆绳`,
-  getPos: () => v3(ch0.x, S.towerHeight + 58, ch0.z),
+  getPos: () => anchor.cables,
   minDist: 30,
   maxDist: 1200,
 });
@@ -274,7 +288,7 @@ labels.add({
   id: 'cabin',
   title: '轿厢',
   sub: `共 ${REAL.cabinCount} 部`,
-  getPos: () => cabins.positionOf(0),
+  getPos: () => cabins.positionOf(0, anchor.cabin),
   minDist: 12,
   maxDist: 700,
 });
@@ -282,19 +296,20 @@ labels.add({
   id: 'launch-tower',
   title: '发射塔',
   sub: `共 ${REAL.launchTowers} 组`,
-  getPos: () => v3(lt0.x, S.launchTowerHeight + 2.5, lt0.z),
+  getPos: () => anchor.launchTower,
   maxDist: 260,
 });
 for (const t of mainTowers()) {
+  const pos = v3(t.x, S.towerHeight + 3, t.z);
   labels.add({
     id: `tower-${t.index}`,
     title: `主塔 ${'ABC'[t.index]}`,
     sub: `高约 ${REAL.baseHeightKm} km`,
-    getPos: () => v3(t.x, S.towerHeight + 3, t.z),
+    getPos: () => pos,
     maxDist: 900,
   });
 }
-labels.add({ id: 'base', title: '海上基座', sub: `直径约 ${REAL.baseDiameterKm} km`, getPos: () => v3(0, S.deckY + 1, 0), maxDist: 520 });
+labels.add({ id: 'base', title: '海上基座', sub: `直径约 ${REAL.baseDiameterKm} km`, getPos: () => anchor.base, maxDist: 520 });
 labels.setEnabled(state.labels);
 
 // —— 主题 ——
@@ -410,7 +425,10 @@ function frame(now) {
   if (state.motion) state.time += dt;
   if (state.playing) {
     state.launchT += dt;
-    if (state.launchT > LAUNCH_DURATION + 3) state.launchT = 0;
+    if (state.launchT > LAUNCH_DURATION + 3) {
+      state.launchT = 0;
+      state.cycles++;
+    }
   }
   const ls = launchState(state.launchT);
 
@@ -429,10 +447,18 @@ function frame(now) {
     controls.target.lerpVectors(tween.fromTarget, tween.toTarget, k);
     if (tween.t >= 1) tween.active = false;
   } else if (follow !== null) {
+    // 跟随：把轿厢的位移增量同时加到相机与目标上，保持用户当前的相对视角。
+    // 注意 tmp 会被 positionOf 复用，因此先取出增量再更新 lastFollow（否则 lastFollow 会被写成增量）。
     const p = cabins.positionOf(follow, tmp);
-    tmp.subVectors(p, lastFollow);
-    camera.position.add(tmp);
-    controls.target.add(tmp);
+    const dx = p.x - lastFollow.x;
+    const dy = p.y - lastFollow.y;
+    const dz = p.z - lastFollow.z;
+    camera.position.x += dx;
+    camera.position.y += dy;
+    camera.position.z += dz;
+    controls.target.x += dx;
+    controls.target.y += dy;
+    controls.target.z += dz;
     lastFollow.copy(p);
   }
   controls.update();
@@ -440,7 +466,7 @@ function frame(now) {
 
   sky.update(state.time, camera);
   labels.update(camera, stage.clientWidth, stage.clientHeight);
-  ui.update(ls);
+  ui.update(ls, state.launchT, state.cycles);
 
   if (state.quality === 'high') composer.render();
   else renderer.render(scene, camera);
@@ -455,8 +481,8 @@ resize();
 
 const startView = VIEWS.find((v) => v.id === params.get('view')) ? params.get('view') : 'overview';
 goView(startView, false);
-if (params.get('intro') !== '0') {
-  // 开场：从海面低机位推升到预设机位
+if (params.get('intro') !== '0' && !reducedMotion) {
+  // 开场：从海面低机位推升到预设机位（系统开启“减少动态效果”时跳过）
   const toPos = camera.position.clone();
   const toTarget = controls.target.clone();
   camera.position.set(toPos.x * 1.5, 5, toPos.z * 1.5);
@@ -464,6 +490,12 @@ if (params.get('intro') !== '0') {
   controls.update();
   startTween(toPos, toTarget, 3.4);
 }
+
+// WebGL 上下文丢失时给出提示（移动端切后台/显存不足时可能发生）
+canvas.addEventListener('webglcontextlost', (e) => {
+  e.preventDefault();
+  ui.showError('WebGL 上下文丢失，请刷新页面重新加载场景。');
+});
 
 requestAnimationFrame((t) => {
   clock.last = t;
@@ -494,6 +526,12 @@ window.__SEV__ = {
     drawCalls: renderer.info.render.calls,
     triangles: renderer.info.render.triangles,
   }),
+  /** 立即渲染一帧（自动化测试与性能测量用） */
+  renderFrame: () => {
+    if (state.quality === 'high') composer.render();
+    else renderer.render(scene, camera);
+    renderer.getContext().finish();
+  },
   /** 立即渲染一帧并返回 PNG dataURL（自动化测试截图用） */
   renderNow: () => {
     if (state.quality === 'high') composer.render();

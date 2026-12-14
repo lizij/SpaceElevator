@@ -39,6 +39,28 @@ export function createStation(mats) {
   at(new THREE.CylinderGeometry(9, 6.2, 10, 32), mats.steel, 1, 1, 1, 0, 38, 0);
   at(new THREE.CylinderGeometry(7.2, 5.4, 8, 32), mats.steel, 1, 1, 1, 0, -hubH + 38, 0);
 
+  // —— 塔身周围的四根立柱框架（公开设定图：中央塔身被四根浅色立柱与横梁围成方形框架）——
+  const FRAME_R = 9.6;
+  const FRAME_Y0 = -34;
+  const FRAME_Y1 = 16;
+  for (let i = 0; i < 4; i++) {
+    const a = Math.PI / 4 + (i * TAU) / 4;
+    const x = Math.cos(a) * FRAME_R;
+    const z = Math.sin(a) * FRAME_R;
+    baker.at(box, mats.cabin, 1.7, FRAME_Y1 - FRAME_Y0, 1.7, x, (FRAME_Y0 + FRAME_Y1) / 2, z);
+    const a2 = a + TAU / 4;
+    const x2 = Math.cos(a2) * FRAME_R;
+    const z2 = Math.sin(a2) * FRAME_R;
+    for (const y of [FRAME_Y0 + 2, -9, FRAME_Y1 - 2]) {
+      const len = Math.hypot(x2 - x, z2 - z);
+      baker.place(box, mats.steel, {
+        p: [(x + x2) / 2, y, (z + z2) / 2],
+        r: [0, -Math.atan2(z2 - z, x2 - x), 0],
+        s: [len, 0.8, 0.8],
+      });
+    }
+  }
+
   // —— 三层环形船坞 ——
   const rings = [
     { r: 15, w: 2.6, h: 1.4, y: 6 },
@@ -76,33 +98,37 @@ export function createStation(mats) {
   }
 
   // —— 9 个对接舱（与 9 条轿厢轨道一一对应）——
+  // 对接舱与环形桁架整体位于停靠轿厢的顶部之上（轿厢顶约 dockY + 1.8），避免穿插
   const dockY = stationDockY() - S.stationY;
   for (const ch of cableChannels()) {
     const rot = -(ch.angle + Math.PI / 2);
-    baker.place(box, mats.steelLight, { p: [ch.x, dockY, ch.z], r: [0, rot, 0], s: [3.0, 2.2, 2.6] });
-    baker.place(box, mats.hazard, { p: [ch.x, dockY - 1.2, ch.z], r: [0, rot, 0], s: [3.4, 0.4, 3.0] });
-    at(box, mats.lampCyan, 0.4, 0.4, 0.4, ch.x + ch.nx * 1.7, dockY + 0.4, ch.z + ch.nz * 1.7);
+    baker.place(box, mats.steelLight, { p: [ch.x, dockY + 2.6, ch.z], r: [0, rot, 0], s: [3.0, 2.2, 2.6] });
+    baker.place(box, mats.hazard, { p: [ch.x, dockY + 1.45, ch.z], r: [0, rot, 0], s: [3.4, 0.4, 3.0] });
+    at(box, mats.lampCyan, 0.4, 0.4, 0.4, ch.x + ch.nx * 1.7, dockY + 3.0, ch.z + ch.nz * 1.7);
   }
   // 支撑对接舱的环形桁架
-  at(latheRect(21.5, 23.5, 0.7, 64), mats.steel, 1, 1, 1, 0, dockY + 1.6, 0);
+  at(latheRect(21.5, 23.5, 0.7, 64), mats.steel, 1, 1, 1, 0, dockY + 3.0, 0);
   for (let i = 0; i < 6; i++) {
     const a = (i / 6) * TAU + 0.3;
     baker.place(box, mats.steel, { p: [Math.cos(a) * 14.5, dockY + 6, Math.sin(a) * 14.5], r: [0, -a, -0.5], s: [16, 0.6, 0.6] });
   }
   st.add(baker.build({ castShadow: [mats.cargo, mats.steel, mats.towerCore] }));
 
-  // —— 船坞模块（外环上）——
-  const mods = new THREE.InstancedMesh(box, mats.dark, 30);
+  // —— 船坞模块（分布在三层环的内外缘，增加结构密度）——
+  const MODS = 72;
+  const mods = new THREE.InstancedMesh(box, mats.dark, MODS);
   const m4 = new THREE.Matrix4();
   const q = new THREE.Quaternion();
   const e = new THREE.Euler();
   const v = new THREE.Vector3();
   const sc = new THREE.Vector3();
-  for (let i = 0; i < 30; i++) {
-    const a = (i / 30) * TAU + 0.05;
-    const rr = 41 + (i % 2 ? 5.4 : -5.6);
+  for (let i = 0; i < MODS; i++) {
+    const r = rings[i % 3];
+    const a = (i / MODS) * TAU * 3 + 0.05;
+    const side = i % 2 ? 1 : -1;
+    const rr = r.r + side * (r.w + 0.9);
     q.setFromEuler(e.set(0, -a, 0));
-    m4.compose(v.set(Math.cos(a) * rr, 14 + (i % 3) * 0.9, Math.sin(a) * rr), q, sc.set(4.6, 2.4, 3.4));
+    m4.compose(v.set(Math.cos(a) * rr, r.y + (i % 3) * 0.9 - 0.4, Math.sin(a) * rr), q, sc.set(3.4 + (i % 4) * 0.5, 2.0 + (i % 3) * 0.5, 2.6));
     mods.setMatrixAt(i, m4);
   }
   st.add(mods);

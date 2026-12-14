@@ -1,5 +1,6 @@
 /**
  * 结构标注：把三维锚点投影到屏幕，驱动 HTML 标签。
+ * 只在取值变化时写入 DOM，避免每帧触发排版。
  */
 import * as THREE from 'three';
 
@@ -20,7 +21,7 @@ export function createLabels(container) {
     el.append(dot, b, s);
     el.style.opacity = '0';
     container.appendChild(el);
-    const item = { id, el, getPos, minDist, maxDist };
+    const item = { id, el, getPos, minDist, maxDist, lastTransform: '', lastOpacity: '0' };
     items.push(item);
     return item;
   }
@@ -40,18 +41,26 @@ export function createLabels(container) {
           const x = (v.x * 0.5 + 0.5) * width;
           const y = (-v.y * 0.5 + 0.5) * height;
           for (const q of placed) {
-            if (Math.abs(q.x - x) < 96 && Math.abs(q.y - y) < 24) {
+            if (Math.abs(q.x - x) < 150 && Math.abs(q.y - y) < 26) {
               show = false;
               break;
             }
           }
           if (show) {
             placed.push({ x, y });
-            it.el.style.transform = `translate(${Math.round(x)}px, ${Math.round(y)}px) translate(-50%, -135%)`;
+            const tf = `translate(${Math.round(x)}px, ${Math.round(y)}px) translate(-50%, -135%)`;
+            if (tf !== it.lastTransform) {
+              it.lastTransform = tf;
+              it.el.style.transform = tf;
+            }
           }
         }
       }
-      it.el.style.opacity = show ? '1' : '0';
+      const op = show ? '1' : '0';
+      if (op !== it.lastOpacity) {
+        it.lastOpacity = op;
+        it.el.style.opacity = op;
+      }
     }
   }
 

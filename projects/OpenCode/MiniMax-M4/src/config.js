@@ -41,7 +41,7 @@ export const S = {
   // —— 轿厢 ——
   cabinCount: 9,
   cabinOutset: 2.1, // 轿厢中心相对缆索束的径向外移
-  cabinSize: { w: 6.4, d: 3.6, h: 4.2 },
+  cabinSize: { w: 6.8, d: 3.6, h: 3.5 },
 
   // —— 轨道段 ——
   stationY: 820, // 方舟空间站（示意位置，对应 3.6 万 km）

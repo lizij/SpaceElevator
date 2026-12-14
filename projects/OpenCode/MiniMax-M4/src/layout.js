@@ -78,7 +78,10 @@ export function cableChannels() {
   return out;
 }
 
-/** 216 根缆索：位置 + 粗细（粗细不等） */
+/**
+ * 216 根缆索：位置 + 粗细（粗细不等）。
+ * 公开设定图中缆绳为深色主缆夹着醒目的红色细缆，因此每通道两侧各设一根红色信号/供电缆。
+ */
 export function cables(seed = 20260207) {
   const rng = mulberry32(seed);
   const list = [];
@@ -87,15 +90,17 @@ export function cables(seed = 20260207) {
       for (let row = 0; row < S.channelRows; row++) {
         const u = (col - (S.channelCols - 1) / 2) * S.cableSpacing;
         const v = (row - (S.channelRows - 1) / 2) * S.cableSpacing;
-        // 主承重缆（中间两列）更粗，其余为牵引/供电缆
+        // 主承重缆（中间两列）更粗；最外列的最外层为红色细缆
         const core = col === 2 || col === 3;
-        const radius = (core ? 0.085 : 0.045) + rng() * 0.045;
+        const red = (col === 0 || col === S.channelCols - 1) && (row === 0 || row === S.channelRows - 1);
+        const radius = red ? 0.022 + rng() * 0.008 : (core ? 0.05 : 0.028) + rng() * 0.026;
         list.push({
           index: list.length,
           channel: c.index,
           col,
           row,
           radius,
+          red,
           x: c.x + c.tx * u + c.nx * v,
           z: c.z + c.tz * u + c.nz * v,
         });
@@ -163,6 +168,60 @@ export function launchTowers() {
 /** 轿厢停靠高度：发射位 / 空间站对接位 */
 export const padRestY = () => S.deckY + S.padHeight;
 export const stationDockY = () => S.stationY - 46;
+
+/** 中央塔高度（略高于主塔） */
+export const CENTER_TOWER_H = 92;
+
+/**
+ * 中层环形平台：3 段弧形平台，位于相邻主塔之间，避开 9 条轿厢通道与 12 组发射塔。
+ * 轿厢沿通道从发射位一路升到空间站，因此平台只能落在通道之间的空档（每段半宽 19°）。
+ */
+export const RING = { y: 62, in: 10, out: 24, half: (18 * Math.PI) / 180, centers: [30, 150, 270] };
+
+/** 轿厢（含四角外挂模块）在水平面内占用的半径，用于校验结构件不与通道冲突 */
+export const cabinFootprint = () => S.cabinSize.w / 2 + 0.5 + 0.68;
+
+/** 3 段弧形平台的角度范围（弧度，xz 平面逆时针） */
+export function ringArcs() {
+  return RING.centers.map((deg) => {
+    const center = rad(deg);
+    return { center, start: center - RING.half, end: center + RING.half };
+  });
+}
+
+/** 塔顶冠梁：中央塔顶 → 各主塔顶的径向斜梁（相邻主塔之间不设横梁，否则会挡住内侧通道） */
+export function crownBeams() {
+  return mainTowers().map((t) => ({
+    a: [0, CENTER_TOWER_H - 3, 0],
+    b: [t.x, S.towerHeight - 4, t.z],
+    thick: 0.5,
+  }));
+}
+
+/** 平台斜撑：主塔角 → 弧段外缘（每段 3 根汇聚成三脚架）；弧段外缘 → 甲板 */
+export function ringBraces() {
+  const out = [];
+  const rc = towerCircumradius();
+  for (const t of mainTowers()) {
+    for (let k = 0; k < 3; k++) {
+      const a = t.angle + Math.PI / 3 + (k * TAU) / 3;
+      out.push({
+        a: [t.x + Math.cos(a) * (rc + 0.2), RING.y + 13, t.z + Math.sin(a) * (rc + 0.2)],
+        b: [Math.cos(a) * RING.out, RING.y, Math.sin(a) * RING.out],
+        thick: 0.55,
+      });
+    }
+  }
+  for (const deg of RING.centers) {
+    const a = rad(deg);
+    out.push({
+      a: [Math.cos(a) * (RING.out - 2), RING.y - 0.6, Math.sin(a) * (RING.out - 2)],
+      b: [Math.cos(a) * 30, S.deckY, Math.sin(a) * 30],
+      thick: 0.4,
+    });
+  }
+  return out;
+}
 
 /**
  * 循环轿厢的高度（演示速度，非真实速度）。

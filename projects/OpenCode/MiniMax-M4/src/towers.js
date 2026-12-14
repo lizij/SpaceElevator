@@ -1,6 +1,10 @@
 /**
- * 三根主塔（三角形截面桁架塔 + 深色内芯 + 塔顶缆索锚固）、
- * 十二组发射塔（方形桁架塔）以及三套弹射架机构（连杆臂 / 支架 / 连桥 / 锁紧爪）。
+ * 三根主塔（三角形截面：浅色面板内芯 + 外露深色桁架 + 塔顶缆索锚固）、
+ * 中央塔、塔顶冠梁、中层环形平台与斜撑、十二组发射塔（方形桁架 + 浅色面板），
+ * 以及三套弹射架机构（连杆臂 / 支架 / 连桥 / 锁紧爪）。
+ *
+ * 造型依据公开设定图：主塔与发射塔包覆浅色面板、顶部与底部露出深色桁架；
+ * 三塔之间有中央塔与顶部冠梁；塔身中上部有环形平台与外倾斜撑；发射塔侧面有悬臂小平台。
  *
  * 局部坐标约定：rotation.y = -(a + π/2) 时，局部 x = 塔面切向，局部 -z = 径向朝外。
  * 静态部件按材质合批；桁架杆件合并为一个 InstancedMesh。
@@ -14,8 +18,15 @@ import {
   cableChannels,
   launchTowers,
   launchPads,
+  crownBeams,
+  ringBraces,
+  ringArcs,
+  RING,
+  CENTER_TOWER_H,
+  TAU,
 } from './layout.js';
 import { Baker } from './merge.js';
+import { ringSector } from './base.js';
 
 /** 杆件收集器：把大量桁架杆件合并为一个 InstancedMesh */
 class Members {
@@ -49,6 +60,29 @@ class Members {
   }
 }
 
+/** 方形截面桁架塔 */
+function addSquareTruss(members, cx, cz, half, y0, y1, levels, col, brace) {
+  const H = (y1 - y0) / levels;
+  const c = [
+    [cx - half, cz - half],
+    [cx + half, cz - half],
+    [cx + half, cz + half],
+    [cx - half, cz + half],
+  ];
+  for (const [x, z] of c) members.add([x, y0, z], [x, y1, z], col);
+  for (let l = 0; l < levels; l++) {
+    const ya = y0 + l * H;
+    const yb = ya + H;
+    for (let k = 0; k < 4; k++) {
+      const p = c[k];
+      const q = c[(k + 1) % 4];
+      members.add([p[0], yb, p[1]], [q[0], yb, q[1]], brace * 1.4);
+      members.add([p[0], ya, p[1]], [q[0], yb, q[1]], brace);
+      members.add([q[0], ya, q[1]], [p[0], yb, p[1]], brace);
+    }
+  }
+}
+
 function addMainTowerTruss(members, tower) {
   const corners = towerCorners(tower);
   const y0 = S.deckY;
@@ -75,32 +109,16 @@ function addMainTowerTruss(members, tower) {
       0.5,
     );
   }
-}
+  // 塔身外露的升降机导轨（每个塔面外侧一条细长导轨）
 
-function addLaunchTowerTruss(members, t) {
-  const half = 1.3;
-  const y0 = S.deckY;
-  const y1 = S.launchTowerHeight;
-  const levels = 14;
-  const H = (y1 - y0) / levels;
-  const c = [
-    [t.x - half, t.z - half],
-    [t.x + half, t.z - half],
-    [t.x + half, t.z + half],
-    [t.x - half, t.z + half],
-  ];
-  for (const [x, z] of c) members.add([x, y0, z], [x, y1, z], 0.34);
-  for (let l = 0; l < levels; l++) {
-    const ya = y0 + l * H;
-    const yb = ya + H;
-    for (let k = 0; k < 4; k++) {
-      const p = c[k];
-      const q = c[(k + 1) % 4];
-      members.add([p[0], yb, p[1]], [q[0], yb, q[1]], 0.2);
-      members.add([p[0], ya, p[1]], [q[0], yb, q[1]], 0.14);
-      members.add([q[0], ya, q[1]], [p[0], yb, p[1]], 0.14);
-    }
+  for (let k = 0; k < 3; k++) {
+    const a = tower.angle + (k * TAU) / 3 + Math.PI / 3; // 沿塔角方向，避开轿厢通道
+    const r = towerCircumradius() + 0.5;
+    const x = tower.x + Math.cos(a) * r;
+    const z = tower.z + Math.sin(a) * r;
+    members.add([x, y0, z], [x, y1 - taper, z], 0.22);
   }
+
 }
 
 /** 单个发射工位的弹射架机构 */
@@ -122,9 +140,11 @@ function createRig(pad, mats) {
       baker.at(box, mats.steel, 0.5, h, 0.5, sx * 2.9, h / 2, sz * 1.7);
     }
   }
-  const bridgeZ = -11.5;
-  baker.at(box, mats.concrete, 3.2, localH + 2.4, 3.2, 0, (localH + 2.4) / 2, bridgeZ);
-  baker.at(box, mats.steel, 2.4, 1.7, 4.4, 0, localH + 0.2, bridgeZ + 2.0);
+  // 登机廊桥：廊桥塔位于工位切向一侧（不遮挡从外侧观察轿厢的视线），连桥沿径向伸向轿厢端部
+  const bridgeX = 6.6;
+  const bridgeZ = -8.6;
+  baker.at(box, mats.panelWhite, 3.2, localH + 2.4, 3.2, bridgeX, (localH + 2.4) / 2, bridgeZ);
+  baker.at(box, mats.steel, 2.4, 1.7, 4.4, bridgeX, localH + 0.2, bridgeZ + 2.0);
   g.add(baker.build({ castShadow: [mats.steel] }));
 
   const mesh = (mat, sx, sy, sz, x, y, z) => {
@@ -181,8 +201,8 @@ function createRig(pad, mats) {
   }
 
   // 可伸缩登机连桥
-  const gangway = mesh(mats.cabin, 2.0, 1.4, 4.4, 0, localH + 0.2, bridgeZ + 2.0);
-  const lamp = mesh(mats.lampCyan, 0.5, 0.2, 0.5, 0, localH + 2.5, bridgeZ);
+  const gangway = mesh(mats.cabin, 2.0, 1.4, 4.4, bridgeX, localH + 0.2, bridgeZ + 2.0);
+  const lamp = mesh(mats.lampCyan, 0.5, 0.2, 0.5, bridgeX, localH + 2.5, bridgeZ);
 
   // 锁紧爪
   const claws = [];
@@ -215,12 +235,19 @@ export function createTowers(mats) {
   group.name = 'towers';
   const box = new THREE.BoxGeometry(1, 1, 1);
 
-  // —— 桁架杆件（主塔 + 发射塔合并为一个 InstancedMesh）——
+  // —— 桁架杆件（主塔 + 中央塔 + 发射塔 + 冠梁 + 斜撑合并为一个 InstancedMesh）——
   const members = new Members();
   const towers = mainTowers();
   for (const t of towers) addMainTowerTruss(members, t);
   const lts = launchTowers();
-  for (const t of lts) addLaunchTowerTruss(members, t);
+  for (const t of lts) {
+    addSquareTruss(members, t.x, t.z, 1.3, S.deckY, S.launchTowerHeight, 14, 0.34, 0.14);
+  }
+  // 中央塔
+  addSquareTruss(members, 0, 0, 1.7, S.deckY, CENTER_TOWER_H, 22, 0.4, 0.16);
+  // 塔顶冠梁与平台斜撑（纯函数定义见 layout.js，单测校验其不与轿厢通道冲突）
+  for (const beam of crownBeams()) members.add(beam.a, beam.b, beam.thick);
+  for (const brace of ringBraces()) members.add(brace.a, brace.b, brace.thick);
   group.add(members.build(mats.steel));
 
   // —— 静态实体部件按材质合批 ——
@@ -228,28 +255,49 @@ export function createTowers(mats) {
   const rc = towerCircumradius();
   const coreH = S.towerHeight - S.deckY - 1.2;
   for (const t of towers) {
-    // 主塔内芯（三棱柱，深色面板）
-    const core = new THREE.CylinderGeometry(rc * 0.74, rc * 0.78, coreH, 3, 1, false, Math.PI / 2 - (t.angle + Math.PI / 3));
-    baker.at(core, mats.towerCore, 1, 1, 1, t.x, S.deckY + coreH / 2, t.z);
+    // 主塔内芯（浅色面板三棱柱）
+    const core = new THREE.CylinderGeometry(rc * 0.76, rc * 0.8, coreH, 3, 1, false, Math.PI / 2 - (t.angle + Math.PI / 3));
+    baker.at(core, mats.panelWhite, 1, 1, 1, t.x, S.deckY + coreH / 2, t.z);
     baker.at(new THREE.CylinderGeometry(rc * 1.25, rc * 1.4, 1.6, 6), mats.hull, 1, 1, 1, t.x, S.deckY + 0.8, t.z); // 塔基
     baker.at(new THREE.SphereGeometry(0.5, 12, 8), mats.lampRed, 1, 1, 1, t.x, S.towerHeight + 2.2, t.z); // 塔顶警示灯
   }
   // 塔顶缆索锚固头（每通道一个）
   for (const ch of cableChannels()) {
-    baker.place(box, mats.dark, { p: [ch.x, S.towerHeight + 0.4, ch.z], r: [0, -(ch.angle + Math.PI / 2), 0], s: [3.6, 2.2, 2.6] });
+    const rot = -(ch.angle + Math.PI / 2);
+    baker.place(box, mats.dark, { p: [ch.x, S.towerHeight + 0.4, ch.z], r: [0, rot, 0], s: [3.6, 2.2, 2.6] });
     baker.at(box, mats.lampAmber, 0.4, 0.3, 0.4, ch.x + ch.nx * 1.4, S.towerHeight + 1.3, ch.z + ch.nz * 1.4);
   }
-  // 发射塔内芯、顶部平台与障碍灯
+  // 中央塔：浅色面板内芯 + 顶部设备
+  const cH = CENTER_TOWER_H - S.deckY;
+  baker.at(box, mats.panelWhite, 2.3, cH - 14, 2.3, 0, S.deckY + 6 + (cH - 14) / 2, 0);
+  baker.at(box, mats.dark, 3.0, 2.4, 3.0, 0, CENTER_TOWER_H - 1.2, 0);
+  baker.at(new THREE.SphereGeometry(0.55, 12, 8), mats.lampRed, 1, 1, 1, 0, CENTER_TOWER_H + 1.4, 0);
+  // 发射塔：浅色面板内芯（中段）+ 顶部平台与障碍灯 + 侧面悬臂小平台
   const ltCoreH = S.launchTowerHeight - S.deckY;
   for (const t of lts) {
-    baker.at(box, mats.dark, 1.5, ltCoreH, 1.5, t.x, S.deckY + ltCoreH / 2, t.z);
-    baker.place(box, mats.steel, { p: [t.x, S.launchTowerHeight + 0.4, t.z], r: [0, -(t.angle + Math.PI / 2), 0], s: [3.4, 0.8, 3.4] });
+    const rot = -(t.angle + Math.PI / 2);
+    baker.place(box, mats.panelWhite, { p: [t.x, S.deckY + 7 + (ltCoreH - 15) / 2, t.z], r: [0, rot, 0], s: [2.2, ltCoreH - 15, 2.2] });
+    baker.place(box, mats.steel, { p: [t.x, S.launchTowerHeight + 0.4, t.z], r: [0, rot, 0], s: [3.4, 0.8, 3.4] });
     baker.at(box, mats.lampRed, 0.4, 0.4, 0.4, t.x, S.launchTowerHeight + 1.2, t.z);
+    // 悬臂小平台（朝外侧伸出）
+    const nx = Math.cos(t.angle);
+    const nz = Math.sin(t.angle);
+    for (const y of [S.deckY + 22, S.deckY + 38]) {
+      baker.place(box, mats.steel, { p: [t.x + nx * 2.2, y, t.z + nz * 2.2], r: [0, rot, 0], s: [2.6, 0.25, 2.2] });
+    }
+  }
+  // 中层环形平台：3 段弧形平台（避开轿厢通道与发射塔）+ 护栏灯
+  for (const arc of ringArcs()) {
+    baker.add(ringSector(RING.in, RING.out, arc.start, arc.end, 1.4, RING.y + 0.7), mats.cabin);
+    for (const da of [-0.6, 0, 0.6]) {
+      const a = arc.center + da * RING.half;
+      baker.at(box, mats.lampWarm, 0.4, 0.3, 0.4, Math.cos(a) * (RING.out - 0.4), RING.y + 1.0, Math.sin(a) * (RING.out - 0.4));
+    }
   }
   group.add(
     baker.build({
-      castShadow: [mats.towerCore, mats.dark, mats.steel],
-      receiveShadow: [mats.towerCore, mats.hull],
+      castShadow: [mats.panelWhite, mats.dark, mats.steel, mats.cabin],
+      receiveShadow: [mats.panelWhite, mats.hull, mats.cabin],
     }),
   );
 
@@ -280,7 +328,7 @@ export function createTowers(mats) {
   lineGeo.setAttribute('position', new THREE.Float32BufferAttribute(linePts, 3));
   const stays = new THREE.LineSegments(
     lineGeo,
-    new THREE.LineBasicMaterial({ color: 0x141a1f, transparent: true, opacity: 0.85 }),
+    new THREE.LineBasicMaterial({ color: 0x1b2228, transparent: true, opacity: 0.8 }),
   );
   group.add(stays);
 

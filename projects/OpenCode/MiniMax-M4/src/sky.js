@@ -5,7 +5,7 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { mulberry32 } from './layout.js';
-import { cloudTexture, glowTexture } from './textures.js';
+import { cloudTexture, glowTexture, softSprite } from './textures.js';
 
 const SKY_VERT = /* glsl */ `
   varying vec3 vDir;
@@ -141,8 +141,10 @@ export function createSky() {
   starGeo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
   starGeo.setAttribute('color', new THREE.BufferAttribute(col, 3));
   const starMat = new THREE.PointsMaterial({
-    size: 1.9,
+    size: 2.6,
     sizeAttenuation: false,
+    map: softSprite(), // 软圆点，避免高分屏下呈方块
+    alphaTest: 0.02,
     vertexColors: true,
     transparent: true,
     opacity: 0,
