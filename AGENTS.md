@@ -40,6 +40,8 @@ dist/                   唯一部署产物（gitignore），可整体静态托�
 | OpenCode | hy4 flash | [`projects/OpenCode/Hy4-Flash/`](projects/OpenCode/Hy4-Flash/) |
 | OpenCode | GPT 6.2 Sol | [`projects/OpenCode/GPT-6-2-Sol/`](projects/OpenCode/GPT-6-2-Sol/)（`opencode-gpt62-sol`；[三轮复核与命令](projects/OpenCode/GPT-6-2-Sol/README.md#三轮复核)） |
 | OpenCode | MiniMax M4 | [`projects/OpenCode/MiniMax-M4/`](projects/OpenCode/MiniMax-M4/) |
+| Codex | GPT 6.2 Sol | [`projects/Codex/GPT-6-2-Sol/`](projects/Codex/GPT-6-2-Sol/) |
+| OpenCode | GPT 6.2 Astra | [`projects/OpenCode/GPT-6-2-Astra/`](projects/OpenCode/GPT-6-2-Astra/) |
 
 ## 3. 环境
 

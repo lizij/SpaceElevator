@@ -18,6 +18,8 @@
 | OpenCode | hy4 flash | [`projects/OpenCode/Hy4-Flash/`](projects/OpenCode/Hy4-Flash/) |
 | OpenCode | GPT 6.2 Sol | [`projects/OpenCode/GPT-6-2-Sol/`](projects/OpenCode/GPT-6-2-Sol/) |
 | OpenCode | MiniMax M4 | [`projects/OpenCode/MiniMax-M4/`](projects/OpenCode/MiniMax-M4/) |
+| Codex | GPT 6.2 Sol | [`projects/Codex/GPT-6-2-Sol/`](projects/Codex/GPT-6-2-Sol/) |
+| OpenCode | GPT 6.2 Astra | [`projects/OpenCode/GPT-6-2-Astra/`](projects/OpenCode/GPT-6-2-Astra/) |
 
 从合集首页可以进入任一作品观看实现效果；每个作品页面顶部居中都有一个「合集首页」返回圆点
 （鼠标悬停/键盘聚焦展开文字），点击即回到首页。

@@ -18,6 +18,7 @@
  *   thumbShot     自动缩略图脚本使用的机位提示（扩展自定义时参考）
  *   entry         构建产物入口（相对项目根），默认 index.html
  *   extraEntries  需要一并注入返回按钮的其它 html（如结构 blockout 原型）
+ *   exclude       构建汇总时从产物顶层剔除的文件名（如离线单文件 preview.html）
  */
 
 export const PROJECTS = [
@@ -204,6 +205,44 @@ export const PROJECTS = [
       { file: 'station', url: '?intro=0&motion=0&t=0&view=station', wait: 9000 },
       { file: 'dusk', url: '?intro=0&motion=0&t=0&view=overview&theme=dusk', wait: 9000 },
       { file: 'night', url: '?intro=0&motion=0&t=0&view=overview&theme=night', wait: 9000 },
+    ],
+  },
+  {
+    id: 'codex-gpt62-sol',
+    agent: 'Codex',
+    model: 'GPT 6.2 Sol',
+    dir: ['Codex', 'GPT-6-2-Sol'],
+    type: 'vite',
+    date: '2026-12-07',
+    rounds: '首轮交付 + 三轮视觉复核与浏览器回归',
+    stack: 'JavaScript · Three.js 0.180 · Vite 7（无框架）',
+    highlights: ['三塔十二组弹射塔 · 216 根缆索与九部轿厢', '46 秒发射跟拍 · 可暂停、拖动与重播', '海雾/夜航切换 · 运输舱冰盾与舱底视角'],
+    thumbShot: '海上基地全景默认机位',
+    exclude: ['preview.html'],
+    readmeShots: [
+      { file: 'overview', wait: 9000 },
+      { file: 'platform', click: '[data-view="platform"]', wait: 6000 },
+      { file: 'cabin', click: '[data-view="cabin"]', wait: 6000 },
+      { file: 'flight', click: '#start-flight', wait: 8000 },
+      { file: 'night', actions: [['click', '#lighting', 1500], ['click', '[data-view="overview"]', 5000]] },
+    ],
+  },
+  {
+    id: 'opencode-gpt62-astra',
+    agent: 'OpenCode',
+    model: 'GPT 6.2 Astra',
+    dir: ['OpenCode', 'GPT-6-2-Astra'],
+    type: 'vite',
+    date: '2026-12-08',
+    rounds: '首轮交付 + 三轮外形/航程/触控复核',
+    stack: 'JavaScript · Three.js 0.183 · Vite 7（无框架）',
+    highlights: ['三塔基座 · 216 根缆索与九部轿厢', '54 秒发射跟拍：基座 → 同步轨道 → 配重端', '三预设视角 · 自动环绕与结构标注 · HDR 天光'],
+    thumbShot: '基座全景默认机位',
+    readmeShots: [
+      { file: 'overview', wait: 9000 },
+      { file: 'platform', click: '[data-view="1"]', wait: 6000 },
+      { file: 'cabin', click: '[data-view="2"]', wait: 6000 },
+      { file: 'flight', click: '#launch', wait: 8000 },
     ],
   },
 ];

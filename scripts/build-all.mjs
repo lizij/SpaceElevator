@@ -63,7 +63,7 @@ for (const p of PROJECTS) {
     run('npm', ['run', 'build'], src);
     const projDist = join(src, 'dist');
     if (!existsSync(projDist)) throw new Error(`${p.id}: build produced no dist/`);
-    copyDirContents(projDist, out);
+    copyDirContents(projDist, out, { skip: new Set(p.exclude ?? []) });
   } else if (p.type === 'static') {
     if (mode === 'install') { results.push({ ...p, status: 'static' }); continue; }
     console.log('-> copy static package');
