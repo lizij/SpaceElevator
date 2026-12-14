@@ -59,6 +59,7 @@ dist/                   唯一部署产物（gitignore），可整体静态托�
 | `npm run install:all` | 为全部 vite 子项目安装依赖 |
 | `npm run build` | 安装（按需）→ 构建 → 汇总 `dist/` → 注入返回按钮 → 生成首页 |
 | `npm run serve` | 零依赖静态服务器预览整个合集（默认 http://127.0.0.1:4177/） |
+| `npm test` | 编排脚本纯函数测试（首页卡片按日期倒序排序等） |
 | `npm run thumbs` | 用 Playwright 统一重拍卡片缩略图（需先 `npm run serve`），可加 id 参数只拍某个 |
 | `node scripts/capture-readme-shots.mjs` | 按 registry 的 `readmeShots` 拍各项目 README 效果图到 `projects/<…>/docs/screenshots/`（可加 id） |
 | `npm run audit` | 公开发布前审计（敏感串、私钥、内网地址、禁用文件类型、图片内嵌文本），必须 0 命中 |

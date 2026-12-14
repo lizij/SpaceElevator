@@ -16,6 +16,20 @@ function extractPrompt() {
   return m ? m[1].trim() : '';
 }
 
+/**
+ * 首页卡片排序：按实验日期倒序（最新在前）；
+ * 同日期时按注册表顺序倒序（后登记的实验排在前面）。
+ */
+export function sortProjectsNewestFirst(projects) {
+  return projects
+    .map((p, index) => ({ p, index }))
+    .sort((a, b) => {
+      const byDate = String(b.p.date || '').localeCompare(String(a.p.date || ''));
+      return byDate !== 0 ? byDate : b.index - a.index;
+    })
+    .map(({ p }) => p);
+}
+
 export function buildHub(distDir, builtProjects) {
   const hubDir = join(ROOT, 'hub');
   let html = readFileSync(join(hubDir, 'index.html'), 'utf8');
@@ -24,7 +38,7 @@ export function buildHub(distDir, builtProjects) {
 
   const data = {
     prompt: extractPrompt(),
-    projects: builtProjects.map((p) => ({
+    projects: sortProjectsNewestFirst(builtProjects).map((p) => ({
       id: p.id,
       agent: p.agent,
       model: p.model,

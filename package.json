@@ -9,6 +9,7 @@
     "build": "node scripts/build-all.mjs build",
     "thumbs": "node scripts/capture-thumbs.mjs",
     "serve": "node scripts/serve.mjs",
+    "test": "node --test scripts/*.test.mjs",
     "audit": "node scripts/audit-sensitive.mjs"
   },
   "engines": {
