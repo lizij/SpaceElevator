@@ -245,6 +245,27 @@ export const PROJECTS = [
       { file: 'flight', click: '#launch', wait: 8000 },
     ],
   },
+  {
+    id: 'opencode-ds41-1214',
+    agent: 'OpenCode',
+    model: 'DeepSeek-V4.1-Flash-1214',
+    dir: ['OpenCode', 'DeepSeek-V4.1-Flash-1214'],
+    type: 'vite',
+    date: '2026-12-14',
+    rounds: '首轮交付 + 六轮穿模清零 / 设定对照 / 光影复核',
+    stack: 'JavaScript · Three.js 0.183 · Vite 7（无框架）',
+    highlights: ['三塔 216 缆索 · 四角导向框轿厢与 8 部塔外升降机', '48 秒六阶段发射演练与三向弹射夹臂', '中空穿缆空间站/配重 · 实时阴影与 PMREM 环境反射'],
+    thumbShot: '海上基座全景默认机位',
+    thumbQuery: '?intro=0&motion=0&view=overview',
+    readmeShots: [
+      { file: 'overview', url: '?intro=0&motion=0&view=overview', wait: 9000 },
+      { file: 'base', url: '?intro=0&motion=0&view=base', wait: 9000 },
+      { file: 'climber', url: '?intro=0&motion=0&view=climber', wait: 9000 },
+      { file: 'station', url: '?intro=0&motion=0&view=station', wait: 9000 },
+      { file: 'launch', url: '?intro=0&motion=0&launch=9', wait: 9000 },
+      { file: 'night', url: '?intro=0&motion=0&theme=night&view=overview', wait: 9000 },
+    ],
+  },
 ];
 
 /** 项目源目录（projects/<agent>/<model>） */

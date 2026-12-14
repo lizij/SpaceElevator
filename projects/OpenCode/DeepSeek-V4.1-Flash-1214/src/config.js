@@ -1,0 +1,122 @@
+/**
+ * 场景常量与主题配置。
+ * 坐标单位：1 单位约为 10 米级别，远景经过艺术压缩，遥测高度独立计算。
+ */
+export const SCALE = {
+  baseRadius: 420,
+  deckInner: 86,
+  deckThickness: 18,
+  towerRadius: 158,
+  towerWidth: 74,
+  towerHeight: 1040,
+  towerTopY: 1150,
+  cabinLaunchY: 255,
+  stationY: 9000,
+  weightY: 14200,
+  cableTopY: 15600,
+  earthRadius: 160000,
+  cableBundles: 4,
+  cableTotal: 216,
+  cabinTotal: 9,
+  launchDuration: 48,
+};
+
+export const THEMES = {
+  dawn: {
+    label: '晨雾',
+    skyTop: '#3f5f79',
+    skyMid: '#8ea6b4',
+    skyHorizon: '#e2cdb2',
+    sunColor: '#ffe9cf',
+    sunDir: [-0.62, 0.24, 0.56],
+    sunIntensity: 3.7,
+    hemiSky: '#bcd6e6',
+    hemiGround: '#2c3b42',
+    hemiIntensity: 0.82,
+    fogColor: '#a9bbc3',
+    fogDensity: 0.00003,
+    oceanDeep: '#0a2c3e',
+    oceanShallow: '#1b5265',
+    oceanSpec: '#ffe4c2',
+    starsOpacity: 0.0,
+    windowGlow: 0.35,
+    nightFactor: 0.0,
+  },
+  dusk: {
+    label: '黄昏',
+    skyTop: '#22365c',
+    skyMid: '#8a5a64',
+    skyHorizon: '#f4a25c',
+    sunColor: '#ffb36b',
+    sunDir: [-0.72, 0.12, 0.42],
+    sunIntensity: 4.0,
+    hemiSky: '#ffb98c',
+    hemiGround: '#2a2434',
+    hemiIntensity: 0.62,
+    fogColor: '#c98c6d',
+    fogDensity: 0.000035,
+    oceanDeep: '#141b30',
+    oceanShallow: '#3d3748',
+    oceanSpec: '#ffb570',
+    starsOpacity: 0.35,
+    windowGlow: 1.3,
+    nightFactor: 0.45,
+  },
+  night: {
+    label: '夜航',
+    skyTop: '#02060f',
+    skyMid: '#081423',
+    skyHorizon: '#14324a',
+    sunColor: '#a9d4ff',
+    sunDir: [0.35, 0.3, -0.62],
+    sunIntensity: 2.4,
+    hemiSky: '#3d6898',
+    hemiGround: '#070d16',
+    hemiIntensity: 0.6,
+    fogColor: '#0b1d2e',
+    fogDensity: 0.00003,
+    oceanDeep: '#030a15',
+    oceanShallow: '#0c2438',
+    oceanSpec: '#9bc9ff',
+    starsOpacity: 1.0,
+    windowGlow: 2.2,
+    nightFactor: 1.0,
+  },
+};
+
+export const VIEW_PRESETS = {
+  overview: {
+    label: '全景',
+    position: [1480, 760, 1780],
+    target: [0, 470, 0],
+  },
+  base: {
+    label: '基座',
+    position: [575, 300, 650],
+    target: [0, 210, 0],
+  },
+  climber: {
+    label: '轿厢',
+    position: [196, 82, 252],
+    target: [0, -2, 0],
+  },
+  station: {
+    label: '轨道站',
+    position: [1560, 10040, 1820],
+    target: [0, 9090, 0],
+  },
+  weight: {
+    label: '配重端',
+    position: [1560, 14920, 1860],
+    target: [0, 14420, 0],
+  },
+};
+
+export const LABEL_ANCHORS = [
+  { id: 'tower', text: '主塔 · 三塔结构', y: 880, x: 148, z: 0 },
+  { id: 'deck', text: '海上发射基座', y: 40, x: -300, z: 230 },
+  { id: 'climber', text: '运输轿厢', y: 0, x: 0, z: 0, followClimber: true, offsetY: 56 },
+  { id: 'cables', text: '216 根缆索', y: 2350, x: 0, z: 0 },
+  { id: 'station', text: '同步轨道船坞', y: 9250, x: 0, z: 0 },
+  { id: 'weight', text: '配重端', y: 14670, x: 0, z: 0 },
+];

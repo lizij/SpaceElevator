@@ -19,5 +19,6 @@
 | OpenCode | MiniMax M4 | `projects/OpenCode/MiniMax-M4/` |
 | Codex | GPT 6.2 Sol | `projects/Codex/GPT-6-2-Sol/` |
 | OpenCode | GPT 6.2 Astra | `projects/OpenCode/GPT-6-2-Astra/` |
+| OpenCode | DeepSeek-V4.1-Flash-1214 | `projects/OpenCode/DeepSeek-V4.1-Flash-1214/` |
 
 所有实验产物均为非官方同人作品，与电影出品方无隶属或授权关系；《流浪地球2》片名、美术设定及相关权利归各自权利人所有。合集仅用于技术学习与 Agent 能力横评。
