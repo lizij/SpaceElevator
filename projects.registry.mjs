@@ -266,6 +266,33 @@ export const PROJECTS = [
       { file: 'night', url: '?intro=0&motion=0&theme=night&view=overview', wait: 9000 },
     ],
   },
+  {
+    id: 'opencode-glm-5-4',
+    agent: 'OpenCode',
+    model: 'GLM-5.4',
+    dir: ['OpenCode', 'GLM-5-4'],
+    type: 'vite',
+    date: '2026-12-14',
+    rounds: '首轮交付 + 五轮设定对照 / 阴影 / 发射动画 / 主题 / 泛光复核',
+    stack: 'JavaScript · Three.js 0.183 · Vite 7（无框架）',
+    highlights: [
+      '三塔 216 缆索 · 四角穿缆吸盘塔轿厢与随行弹射塔',
+      '42 秒六阶段发射跟拍：点火 → 弹射助推 → 缆索爬升 → 空间站对接',
+      '程序化云层 / 涌浪海面 / 地球着色器 · 泛光与晨雾 / 黄昏 / 夜航三主题',
+    ],
+    thumbShot: '海上基座全景默认机位',
+    thumbQuery: '?intro=0&still=1',
+    readmeShots: [
+      { file: 'overview', url: '?intro=0&still=1', wait: 3100 },
+      { file: 'base', url: '?view=base&intro=0&still=1', wait: 3100 },
+      { file: 'cabin', url: '?view=cabin&intro=0&still=1', wait: 3100 },
+      { file: 'tower', url: '?view=tower&intro=0&still=1', wait: 3100 },
+      { file: 'launch', url: '?launch=11&still=1', wait: 3100 },
+      { file: 'station', url: '?view=station&intro=0&still=1', wait: 3100 },
+      { file: 'dusk', url: '?theme=dusk&intro=0&still=1', wait: 3100 },
+      { file: 'night', url: '?theme=night&intro=0&still=1', wait: 3100 },
+    ],
+  },
 ];
 
 /** 项目源目录（projects/<agent>/<model>） */

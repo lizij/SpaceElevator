@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>太空电梯 · 流浪地球2 · OpenCode × GLM-5.4</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect x='7' y='1' width='2' height='14' fill='%23ffb347'/%3E%3C/svg%3E" />
+    <meta name="description" content="《流浪地球2》太空电梯 Web 3D 同人还原：海上基座、三塔、216 根缆索、运输轿厢与同步轨道空间站，含发射动画。" />
+  </head>
+  <body>
+    <canvas id="scene"></canvas>
+    <div id="labels"></div>
+
+    <header class="hud hud-title">
+      <h1>太空电梯</h1>
+      <p>《流浪地球2》同人 3D 还原 · OpenCode × GLM-5.4</p>
+    </header>
+
+    <nav class="hud hud-tools">
+      <button id="btn-theme" title="切换光照主题">光照 · <span id="theme-label">晨雾</span></button>
+      <button id="btn-labels" class="active" title="结构标注">标注</button>
+      <button id="btn-orbit" title="自动环绕">环绕</button>
+      <button id="btn-reset" title="回到全景">复位</button>
+      <button id="btn-full" title="全屏">全屏</button>
+    </nav>
+
+    <div class="hud hud-hint">拖动旋转 · 滚轮/双指缩放 · 右键/双指平移</div>
+
+    <footer class="hud hud-bottom">
+      <div id="views"></div>
+      <button id="btn-launch" class="launch">▲ 发射</button>
+    </footer>
+
+    <section id="launch-panel" class="hud">
+      <div class="lp-head">
+        <strong id="lp-phase">待机</strong>
+        <span id="lp-time">0.0 s</span>
+      </div>
+      <input id="lp-scrub" type="range" min="0" max="1" step="0.001" value="0" aria-label="发射进度" />
+      <div class="lp-stats">
+        <div><small>高度</small><b id="lp-alt">0 km</b></div>
+        <div><small>速度</small><b id="lp-speed">0.00 km/s</b></div>
+      </div>
+      <div class="lp-actions">
+        <button id="lp-play" data-playing="1">暂停</button>
+        <button id="lp-exit">退出</button>
+      </div>
+    </section>
+
+    <div id="loading"><div class="ring"></div><p>正在构建太空电梯…</p></div>
+
+    <script type="module" src="./src/main.js"></script>
+  </body>
+</html>

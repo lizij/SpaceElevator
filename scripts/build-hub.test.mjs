@@ -17,7 +17,7 @@ test('首页卡片按日期倒序排列，最新实验在前', () => {
     );
   }
   // 最新实验在第一张
-  assert.equal(sorted[0].id, 'opencode-ds41-1214');
+  assert.equal(sorted[0].id, 'opencode-glm-5-4');
   assert.equal(sorted[0].date, '2026-12-14');
   // 最旧实验在最后（两个 2026-10-19 中注册表靠后的排前面）
   assert.equal(sorted.at(-1).date, '2026-10-19');

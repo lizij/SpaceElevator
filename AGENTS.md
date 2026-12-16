@@ -43,6 +43,7 @@ dist/                   唯一部署产物（gitignore），可整体静态托�
 | Codex | GPT 6.2 Sol | [`projects/Codex/GPT-6-2-Sol/`](projects/Codex/GPT-6-2-Sol/) |
 | OpenCode | GPT 6.2 Astra | [`projects/OpenCode/GPT-6-2-Astra/`](projects/OpenCode/GPT-6-2-Astra/) |
 | OpenCode | DeepSeek-V4.1-Flash-1214 | [`projects/OpenCode/DeepSeek-V4.1-Flash-1214/`](projects/OpenCode/DeepSeek-V4.1-Flash-1214/) |
+| OpenCode | GLM-5.4 | [`projects/OpenCode/GLM-5-4/`](projects/OpenCode/GLM-5-4/) |
 
 ## 3. 环境
 
