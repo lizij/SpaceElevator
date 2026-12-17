@@ -1,0 +1,22 @@
+{
+  "name": "space-elevator-seed-evolving-1216",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "同一 Prompt 实验：《流浪地球2》太空电梯 Web 3D 还原（OpenCode / Seed-Evolving 1216）",
+  "scripts": {
+    "dev": "vite --host 127.0.0.1 --port 5196 --strictPort",
+    "build": "vite build",
+    "preview": "vite preview --host 127.0.0.1 --port 4196 --strictPort",
+    "test": "node --test src/mission.test.js",
+    "test:browser": "node scripts/shoot.mjs",
+    "test:interact": "node scripts/interact.mjs",
+    "test:visual": "node scripts/evaluate.mjs"
+  },
+  "dependencies": {
+    "three": "0.183.2"
+  },
+  "devDependencies": {
+    "vite": "7.3.8"
+  }
+}

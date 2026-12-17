@@ -1,0 +1,9 @@
+node_modules/
+dist/
+.screenshots/
+.runtime/
+*.log
+.DS_Store
+
+# 官方设定图仅用于本地对照，不新增公开再分发副本；来源与索引保留在 docs/README.md
+docs/official-concept-art/
