@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#08131b" />
+    <meta name="description" content="《流浪地球2》太空电梯同人 3D 实验：海上基地、216 根缆索、方舟空间站与可交互发射动画。" />
+    <title>太空电梯 · SEV / Seed-Evolving 1216</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%230a1720'/%3E%3Cpath d='M20 48 26 12h4l-2 36m16 0L38 12h-4l2 36M14 50h36' fill='none' stroke='%23ff7a32' stroke-width='3'/%3E%3C/svg%3E" />
+  </head>
+  <body>
+    <canvas id="scene" aria-label="可拖动旋转、滚轮或双指缩放的太空电梯三维场景"></canvas>
+
+    <div id="loading" role="status">
+      <div class="loader-mark"><i></i><i></i><i></i></div>
+      <div class="loader-title">太空电梯 <span>SPACE ELEVATOR</span></div>
+      <div class="loader-line"><b></b></div>
+      <p id="loading-text">正在装配海上基地与缆索系统…</p>
+    </div>
+
+    <header class="hud-top">
+      <a class="brand" href="../../../index.html" aria-label="返回实验合集">
+        <svg viewBox="0 0 42 42" aria-hidden="true"><path d="M8 33 17 7h4l-2 26m15 0L25 7h-4l2 26M5 34h32M13 21h16"/></svg>
+        <span><strong>UEG <em>/</em> SEV-03</strong><small>加蓬联合研究基地 · 赤道海域</small></span>
+      </a>
+      <div class="top-actions">
+        <span class="live"><i></i><b id="connection">SIMULATION</b></span>
+        <button id="theme-button" class="glass-button" type="button" title="切换光照主题">白昼</button>
+        <button id="sound-button" class="icon-button" type="button" aria-label="开启发射音效" aria-pressed="false" title="合成音效">
+          <svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9H4Zm12 0c1.4 1.6 1.4 4.4 0 6m2.5-8.5c3 3 3 8 0 11"/></svg>
+        </button>
+        <button id="help-button" class="icon-button" type="button" aria-label="操作说明" title="操作说明">?</button>
+      </div>
+    </header>
+
+    <aside class="telemetry glass-panel" aria-label="任务遥测">
+      <div class="eyebrow">FLIGHT TELEMETRY <span class="tiny-dot"></span></div>
+      <div class="stage-name" id="stage-name">发射就绪</div>
+      <div class="stage-en" id="stage-en">READINESS</div>
+      <dl>
+        <div><dt>轿厢高度</dt><dd id="altitude">0.0 <small>m</small></dd></div>
+        <div><dt>相对速度</dt><dd id="speed">0 <small>km/h</small></dd></div>
+        <div><dt>任务时间</dt><dd id="mission-clock">T−00:00</dd></div>
+      </dl>
+      <div class="telemetry-track"><i id="altitude-bar"></i></div>
+      <div class="telemetry-foot"><span>36,000 km · 方舟站</span><span id="progress-percent">00%</span></div>
+    </aside>
+
+    <nav class="view-switcher glass-panel" aria-label="观察机位">
+      <button data-view="overview" data-short="全景" class="active" type="button" aria-label="全景"><span>01</span>全景</button>
+      <button data-view="base" data-short="基地" type="button" aria-label="海上基地"><span>02</span>海上基地</button>
+      <button data-view="cabin" data-short="轿厢" type="button" aria-label="轿厢"><span>03</span>轿厢</button>
+      <button data-view="station" data-short="方舟" type="button" aria-label="方舟空间站"><span>04</span>方舟站</button>
+      <button data-view="counterweight" data-short="配重" type="button" aria-label="末端配重"><span>05</span>配重端</button>
+    </nav>
+
+    <div id="labels" class="labels" aria-label="场景标注">
+      <button data-view="base" class="world-label" data-position="0,210,70" type="button"><i></i><span>海上发射基地<small>SEA LAUNCH COMPLEX</small></span></button>
+      <button data-view="station" class="world-label" data-position="0,3370,0" type="button"><i></i><span>方舟空间站<small>SYNCHRONOUS ORBIT</small></span></button>
+      <button data-view="counterweight" class="world-label" data-position="0,4380,0" type="button"><i></i><span>末端配重<small>COUNTERWEIGHT · 90,000 KM</small></span></button>
+    </div>
+
+    <section class="mission-dock glass-panel" aria-label="发射任务控制">
+      <button id="launch-button" class="launch-button" type="button">
+        <span class="launch-icon"><svg viewBox="0 0 24 24"><path d="M12 3c3 2 4.5 5.5 3.5 9.5L12 16l-3.5-3.5C7.5 8.5 9 5 12 3Zm0 5v3m-3 5-2 4m8-4 2 4M9 13l-4 2 1 3 4-1m5-4 4 2-1 3-4-1"/></svg></span>
+        <span><strong id="launch-label">开始发射演示</strong><small>约 48 秒 · 可随时暂停与环视</small></span>
+      </button>
+      <div class="timeline-wrap">
+        <div class="timeline-meta"><span id="timeline-stage">地面待命</span><output id="time-output">00.0 / 48.0 s</output></div>
+        <input id="timeline" type="range" min="0" max="48" step="0.01" value="0" aria-label="发射时间轴" />
+        <div class="timeline-ticks"><span>点火</span><span>弹射</span><span>爬升</span><span>对接</span></div>
+      </div>
+      <button id="pause-button" class="icon-button pause-button" type="button" aria-label="暂停动画" title="暂停 / 继续" disabled>
+        <svg viewBox="0 0 24 24"><path class="pause-symbol" d="M8 5v14M16 5v14"/></svg>
+      </button>
+      <button id="reset-button" class="icon-button" type="button" aria-label="重置发射" title="重置发射">
+        <svg viewBox="0 0 24 24"><path d="M4 10a8 8 0 1 1 1 7M4 4v6h6"/></svg>
+      </button>
+    </section>
+
+    <div class="view-hint"><span class="mouse-icon"></span>拖动环视 <i>·</i> 滚轮 / 双指缩放 <i>·</i> 双击复位</div>
+    <button id="cinema-button" class="cinema-button" type="button" aria-pressed="false">隐藏界面 <kbd>H</kbd></button>
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+    <dialog id="help-dialog">
+      <form method="dialog" class="help-card">
+        <button class="dialog-close" value="close" aria-label="关闭">×</button>
+        <span class="eyebrow">OPERATION MANUAL / 操作手册</span>
+        <h2>沿着缆索，抵达群星。</h2>
+        <p>这是《流浪地球2》太空电梯的非官方同人实时场景。基座、轿厢与方舟站均由程序化几何搭建，美术比例参考官方设定集。</p>
+        <div class="help-grid">
+          <div><b>拖动 / 单指</b><span>环绕观察；手动拖动会暂时退出自动运镜</span></div>
+          <div><b>滚轮 / 双指</b><span>靠近细节或拉远查看三塔与海面</span></div>
+          <div><b>空格</b><span>播放 / 暂停发射时间轴</span></div>
+          <div><b>1 — 5</b><span>切换五个观察机位</span></div>
+          <div><b>H</b><span>隐藏界面，欣赏无遮挡画面</span></div>
+          <div><b>时间轴</b><span>拖动可检查点火、弹射、爬升和对接</span></div>
+        </div>
+        <small>比例经过视觉压缩；90,000 km 缆索未按真实比例绘制。地球纹理：NASA Blue Marble / Three.js 示例资源。</small>
+      </form>
+    </dialog>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

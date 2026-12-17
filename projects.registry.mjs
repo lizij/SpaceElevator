@@ -322,6 +322,35 @@ export const PROJECTS = [
       { file: 'night', url: '?intro=0&still=1&theme=night', wait: 7000 },
     ],
   },
+  {
+    id: 'opencode-seed-evolving-1216',
+    agent: 'OpenCode',
+    model: 'Seed-Evolving 1216',
+    dir: ['OpenCode', 'Seed-Evolving-1216'],
+    type: 'vite',
+    date: '2026-12-17',
+    rounds: '首轮完整交付 + 六轮设定/光影/发射/缆索复核 + 交互与画面指标回归',
+    stack: 'JavaScript · Three.js 0.183 · Vite 7（无框架）',
+    highlights: [
+      '三塔十二发射塔 · 216 缆索 · 四角抱缆 SEV-03 与海上环形基地',
+      '48 秒六阶段发射：四焰点火、蒸汽冲击、夹臂释放、爬升与轨道对接',
+      'GTAO / SMAA / Bloom · 程序化海面与地球 · 白昼 / 黄昏 / 夜航 · 移动端触控',
+    ],
+    thumbShot: '海上基地全景默认机位',
+    thumbQuery: '?intro=0&still=1&view=overview&quality=balanced',
+    readmeShots: [
+      { file: 'overview', url: '?intro=0&still=1&view=overview&quality=balanced', wait: 5000 },
+      { file: 'base', url: '?intro=0&still=1&view=base&quality=balanced', wait: 5000 },
+      { file: 'cabin', url: '?intro=0&still=1&view=cabin&quality=high', wait: 6000 },
+      { file: 'station', url: '?intro=0&still=1&view=station&quality=high', wait: 6000 },
+      { file: 'launch', url: '?still=1&launch=10.5&quality=high', wait: 6000 },
+      { file: 'ignition', url: '?still=1&launch=6.2&quality=high', wait: 6000 },
+      { file: 'earth', url: '?still=1&launch=34&quality=high', wait: 6000 },
+      { file: 'docking', url: '?still=1&launch=44&quality=high', wait: 6000 },
+      { file: 'dusk', url: '?intro=0&still=1&theme=dusk&view=base&quality=high', wait: 6000 },
+      { file: 'night', url: '?intro=0&still=1&theme=night&view=overview&quality=balanced', wait: 5000 },
+    ],
+  },
 ];
 
 /** 项目源目录（projects/<agent>/<model>） */

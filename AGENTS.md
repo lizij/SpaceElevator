@@ -45,6 +45,7 @@ dist/                   唯一部署产物（gitignore），可整体静态托�
 | OpenCode | DeepSeek-V4.1-Flash-1214 | [`projects/OpenCode/DeepSeek-V4.1-Flash-1214/`](projects/OpenCode/DeepSeek-V4.1-Flash-1214/) |
 | OpenCode | GLM-5.4 | [`projects/OpenCode/GLM-5-4/`](projects/OpenCode/GLM-5-4/) |
 | OpenCode | Seed-2.2-Turbo | [`projects/OpenCode/Seed-2-2-Turbo/`](projects/OpenCode/Seed-2-2-Turbo/) |
+| OpenCode | Seed-Evolving 1216 | [`projects/OpenCode/Seed-Evolving-1216/`](projects/OpenCode/Seed-Evolving-1216/) |
 
 ## 3. 环境
 
