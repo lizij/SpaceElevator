@@ -293,6 +293,35 @@ export const PROJECTS = [
       { file: 'night', url: '?theme=night&intro=0&still=1', wait: 3100 },
     ],
   },
+  {
+    id: 'opencode-seed-22-turbo',
+    agent: 'OpenCode',
+    model: 'Seed-2.2-Turbo',
+    dir: ['OpenCode', 'Seed-2-2-Turbo'],
+    type: 'vite',
+    date: '2026-12-17',
+    rounds: '首轮完整交付 + 五轮截图复核与一轮交互冒烟（过曝/发射镜头/地球/移动端）',
+    stack: 'JavaScript · Three.js 0.183 · Vite 7（无框架）',
+    highlights: [
+      '三塔双环廊 · 216 缆索 · 贴图 SEV-03 轿厢与四角中空吸盘塔',
+      '48 秒六阶段发射：斜侧点火四焰蒸汽、弹射滑车夹爪、跟拍爬升、末段地球弧线',
+      '程序化天空 / 涌浪海面 / 地球着色器 · PMREM + ACES + Bloom · 晨雾/黄昏/夜航',
+    ],
+    thumbShot: '海上基地全景默认机位',
+    thumbQuery: '?intro=0&still=1',
+    readmeShots: [
+      { file: 'overview', url: '?intro=0&still=1', wait: 9000 },
+      { file: 'base', url: '?intro=0&still=1&view=base', wait: 7000 },
+      { file: 'cabin', url: '?intro=0&still=1&view=cabin', wait: 7000 },
+      { file: 'tower', url: '?intro=0&still=1&view=tower', wait: 7000 },
+      { file: 'station', url: '?intro=0&still=1&view=station', wait: 7000 },
+      { file: 'launch', url: '?still=1&launch=20', wait: 7000 },
+      { file: 'ignition', url: '?still=1&launch=8', wait: 7000 },
+      { file: 'earth', url: '?still=1&launch=44', wait: 7000 },
+      { file: 'dusk', url: '?intro=0&still=1&theme=dusk', wait: 7000 },
+      { file: 'night', url: '?intro=0&still=1&theme=night', wait: 7000 },
+    ],
+  },
 ];
 
 /** 项目源目录（projects/<agent>/<model>） */
