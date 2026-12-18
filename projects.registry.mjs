@@ -351,6 +351,33 @@ export const PROJECTS = [
       { file: 'night', url: '?intro=0&still=1&theme=night&view=overview&quality=balanced', wait: 5000 },
     ],
   },
+  {
+    id: 'codex-ds41-1214',
+    agent: 'Codex',
+    model: 'DeepSeek V4.1 Flash 1214',
+    dir: ['Codex', 'DeepSeek-V4.1-Flash-1214'],
+    type: 'vite',
+    date: '2026-12-17',
+    rounds: '首轮完整交付 + 六轮复核（美术设定 / 光影 / 发射镜头 / 全交互 / 塔缆穿模清零）',
+    stack: 'JavaScript · Three.js 0.183 · Vite 7（无框架）',
+    highlights: [
+      '三塔十二弹射塔 · 216 缆索 · 四角抱缆 SEV-03 与六片展开冰盾',
+      '48 秒七阶段发射跟拍：四焰点火、夹臂外旋、云层、轨道船坞接驳',
+      '程序化海面/天空/云层/地球 · PMREM + ACES · 晨雾/黄昏/夜航 · 触屏适配',
+    ],
+    thumbShot: '加蓬海上基地全景',
+    thumbQuery: '?intro=0&still=1&view=overview',
+    readmeShots: [
+      { file: 'overview', url: '?intro=0&still=1&view=overview', wait: 9000 },
+      { file: 'base', url: '?intro=0&still=1&view=base', wait: 7000 },
+      { file: 'cabin', url: '?intro=0&still=1&view=cabin', wait: 7000 },
+      { file: 'shield', url: '?intro=0&still=1&view=cabin&shield=1', wait: 7000 },
+      { file: 'launch', url: '?intro=0&still=1&launch=9', wait: 7000 },
+      { file: 'orbit', url: '?intro=0&still=1&view=station', wait: 9000 },
+      { file: 'dock', url: '?intro=0&still=1&launch=48', wait: 9000 },
+      { file: 'night', url: '?intro=0&still=1&view=overview&theme=night', wait: 7000 },
+    ],
+  },
 ];
 
 /** 项目源目录（projects/<agent>/<model>） */

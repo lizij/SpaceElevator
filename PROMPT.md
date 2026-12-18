@@ -23,5 +23,6 @@
 | OpenCode | GLM-5.4 | `projects/OpenCode/GLM-5-4/` |
 | OpenCode | Seed-2.2-Turbo | `projects/OpenCode/Seed-2-2-Turbo/` |
 | OpenCode | Seed-Evolving 1216 | `projects/OpenCode/Seed-Evolving-1216/` |
+| Codex | DeepSeek V4.1 Flash 1214 | `projects/Codex/DeepSeek-V4.1-Flash-1214/` |
 
 所有实验产物均为非官方同人作品，与电影出品方无隶属或授权关系；《流浪地球2》片名、美术设定及相关权利归各自权利人所有。合集仅用于技术学习与 Agent 能力横评。
