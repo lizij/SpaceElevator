@@ -1,0 +1,112 @@
+"""场景尺度、主题与机位常量（Blender Z 轴向上，单位约 10 米级，远景经艺术压缩）。"""
+
+SCALE = {
+    "base_radius": 420.0,
+    "deck_thickness": 18.0,
+    "tower_ring": 158.0,
+    "tower_bottom_half": 34.0,
+    "tower_top_half": 22.0,
+    "tower_height": 1040.0,
+    "tower_top_z": 1150.0,
+    "station_z": 9000.0,
+    "weight_z": 14200.0,
+    "cable_top_z": 15600.0,
+    "earth_radius": 160000.0,
+    "earth_center_z": -155000.0,
+    "tower_count": 3,
+    "cables_per_tower_corner": 16,
+    "central_cables": 24,
+    "climber_count": 9,
+}
+
+# 机位：name -> (loc, target, lens_mm)
+# 相机统一放在 30° 方位（位于 330° 与 90° 两座塔之间的空隙，避免被主塔遮挡）
+VIEWS = {
+    "overview": ((1775.0, 1025.0, 740.0), (0.0, 0.0, 560.0), 26.0),
+    "base": ((866.0, 500.0, 250.0), (0.0, 0.0, 120.0), 36.0),
+    "climber": ((105.0, -230.0, 795.0), (0.0, 0.0, 605.0), 62.0),
+    "station": ((1472.0, 850.0, 9330.0), (0.0, 0.0, 8965.0), 38.0),
+    "weight": ((953.0, 550.0, 14350.0), (0.0, 0.0, 14200.0), 38.0),
+}
+
+# 主题：太阳方位(方位角 az 度，仰角 el 度)、灯光强度、天空/氛围色、自发光倍率
+THEMES = {
+    "dawn": {
+        "label": "晨雾",
+        "sun_az": 130.0,
+        "sun_el": 17.0,
+        "sun_energy": 6.4,
+        "sun_color": (1.0, 0.80, 0.58),
+        "sky_strength": 0.34,
+        "sky_top": (0.085, 0.19, 0.36),
+        "sky_horizon": (0.84, 0.64, 0.47),
+        "fill_color": (0.52, 0.68, 0.86),
+        "fill_energy": 0.32,
+        "ocean_color": (0.015, 0.075, 0.11),
+        "ocean_roughness": 0.09,
+        "glow": 5.0,
+        "stars": False,
+        "exposure": 0.06,
+    },
+    "dusk": {
+        "label": "黄昏",
+        "sun_az": 250.0,
+        "sun_el": 7.0,
+        "sun_energy": 4.8,
+        "sun_color": (1.0, 0.62, 0.34),
+        "sky_strength": 0.45,
+        "sky_top": (0.09, 0.13, 0.28),
+        "sky_horizon": (0.92, 0.48, 0.26),
+        "fill_color": (0.72, 0.50, 0.46),
+        "fill_energy": 0.3,
+        "ocean_color": (0.030, 0.040, 0.075),
+        "ocean_roughness": 0.1,
+        "glow": 9.0,
+        "stars": False,
+        "exposure": 0.1,
+    },
+    "night": {
+        "label": "夜航",
+        "sun_az": 40.0,
+        "sun_el": 28.0,
+        "sun_energy": 0.55,
+        "sun_color": (0.52, 0.70, 1.0),
+        "sky_strength": 0.06,
+        "sky_top": (0.003, 0.007, 0.016),
+        "sky_horizon": (0.012, 0.030, 0.052),
+        "fill_color": (0.30, 0.45, 0.70),
+        "fill_energy": 0.12,
+        "ocean_color": (0.003, 0.008, 0.015),
+        "ocean_roughness": 0.12,
+        "glow": 24.0,
+        "stars": True,
+        "exposure": 0.7,
+    },
+    "space": {
+        "label": "轨道晨昏",
+        "sun_az": 80.0,
+        "sun_el": 24.0,
+        "sun_energy": 6.0,
+        "sun_color": (1.0, 0.90, 0.78),
+        "sky_strength": 0.06,
+        "sky_top": (0.002, 0.004, 0.012),
+        "sky_horizon": (0.02, 0.05, 0.10),
+        "fill_color": (0.45, 0.62, 0.90),
+        "fill_energy": 0.45,
+        "ocean_color": (0.018, 0.080, 0.115),
+        "ocean_roughness": 0.09,
+        "glow": 7.0,
+        "stars": True,
+        "exposure": 0.2,
+    },
+}
+
+# 静帧输出清单：view, theme
+STILLS = [
+    ("overview", "dawn"),
+    ("base", "dawn"),
+    ("climber", "dawn"),
+    ("station", "space"),
+    ("weight", "space"),
+    ("night", "night"),
+]

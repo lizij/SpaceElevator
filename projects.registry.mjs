@@ -378,6 +378,23 @@ export const PROJECTS = [
       { file: 'night', url: '?intro=0&still=1&view=overview&theme=night', wait: 7000 },
     ],
   },
+  {
+    id: 'opencode-blender-ds41-1214',
+    agent: 'OpenCode-Blender',
+    model: 'DeepSeek-V4.1-Flash-1214',
+    dir: ['OpenCode-Blender', 'DeepSeek-V4.1-Flash-1214'],
+    type: 'vite',
+    date: '2026-12-30',
+    rounds: 'Blender 5.3 程序化建模 + Cycles 照片级 PBR 渲染 + 12 秒 1080p60 四镜头完整发射动画 + 实时查看器；轿厢对照设定图重构 + 多轮视觉/浏览器复核',
+    stack: 'Blender 5.3 · Cycles · Three.js 0.183 · Vite 7',
+    highlights: [
+      '对照 33/34 设定图重构轿厢：宽扁八边形长舱体、顶甲板/黑色前罩/6 蓝接口、四角大型吸盘舱与扰流板',
+      '程序化 PBR 细节（面板接缝/流痕/边缘磨损）、海洋浪花与地球大气层辉光、三段主题灯光',
+      '12 秒 1080p60 完整发射动画：基座点火 → 低空穿塔跟踪 → 高空/太空跟拍 → 轨道站穿井对接；浏览器实时全流程重演',
+    ],
+    thumbShot: 'Blender 渲染全景默认机位',
+    thumbQuery: '?view=overview',
+  },
 ];
 
 /** 项目源目录（projects/<agent>/<model>） */

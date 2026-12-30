@@ -47,6 +47,7 @@ dist/                   唯一部署产物（gitignore），可整体静态托�
 | OpenCode | Seed-2.2-Turbo | [`projects/OpenCode/Seed-2-2-Turbo/`](projects/OpenCode/Seed-2-2-Turbo/) |
 | OpenCode | Seed-Evolving 1216 | [`projects/OpenCode/Seed-Evolving-1216/`](projects/OpenCode/Seed-Evolving-1216/) |
 | Codex | DeepSeek V4.1 Flash 1214 | [`projects/Codex/DeepSeek-V4.1-Flash-1214/`](projects/Codex/DeepSeek-V4.1-Flash-1214/) |
+| OpenCode-Blender | DeepSeek-V4.1-Flash-1214 | [`projects/OpenCode-Blender/DeepSeek-V4.1-Flash-1214/`](projects/OpenCode-Blender/DeepSeek-V4.1-Flash-1214/)（Blender 离线渲染 + 发射动画 + GLB 实时查看器） |
 
 ## 3. 环境
 

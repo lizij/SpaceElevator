@@ -1,0 +1,20 @@
+{
+  "name": "space-elevator-blender-deepseek-v4-1-flash-1214",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "同一 Prompt 实验：从 0 使用 Blender 建模与离线渲染的《流浪地球2》太空电梯 Web 展示（OpenCode-Blender / DeepSeek-V4.1-Flash-1214）",
+  "scripts": {
+    "dev": "vite --host 127.0.0.1 --port 5187 --strictPort",
+    "build": "vite build",
+    "preview": "vite preview --host 127.0.0.1 --port 4187 --strictPort",
+    "test:browser": "node scripts/browser-test.mjs"
+  },
+  "dependencies": {
+    "three": "0.183.2"
+  },
+  "devDependencies": {
+    "playwright-core": "1.64.1",
+    "vite": "7.3.8"
+  }
+}
