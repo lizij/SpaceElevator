@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#07131c" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 2v28M4 8h24M7 15h18M10 22h12' stroke='%237fd4ff' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E" />
+    <meta name="description" content="从 0 使用 Blender 建模与离线渲染的《流浪地球2》太空电梯非商业同人研究（OpenCode-Blender / DeepSeek-V4.1-Flash-1214）。" />
+    <title>天穹影志 / SPACE ELEVATOR BLENDER</title>
+    <script type="module" crossorigin src="./assets/index-BEvKMmed.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-Bd11s1Bk.css">
+  </head>
+  <body>
+    <main id="app" data-mode="gallery">
+      <header class="topbar">
+        <div class="brand">
+          <span class="brand-kicker">SPACE ELEVATOR · BLENDER STUDY</span>
+          <h1>天穹影志</h1>
+          <p class="brand-sub">Blender 建模 · 离线渲染 · 实时探索</p>
+        </div>
+        <div class="top-actions">
+          <span class="badge">OpenCode-Blender × DeepSeek-V4.1-Flash-1214</span>
+          <button id="mode-toggle" class="mode-toggle" type="button" aria-pressed="false">
+            <span class="mode-dot" aria-hidden="true"></span>
+            <span id="mode-label">实时探索</span>
+          </button>
+        </div>
+      </header>
+
+      <section class="stage" id="stage" aria-label="太空电梯影像与实时查看">
+        <figure class="frame" id="gallery-frame">
+          <img id="hero-img" alt="太空电梯 Blender 渲染" decoding="async" fetchpriority="high" />
+          <video id="hero-video" muted loop playsinline preload="metadata" aria-label="太空电梯发射动画" hidden></video>
+          <div class="frame-shade" aria-hidden="true"></div>
+        </figure>
+
+        <div class="viewer" id="viewer" hidden>
+          <canvas id="viewer-canvas" aria-label="太空电梯实时三维模型"></canvas>
+          <div class="viewer-hint" id="viewer-hint">单指/左键旋转 · 滚轮/双指缩放 · 双指/右键平移</div>
+          <div class="viewer-loading" id="viewer-loading" role="status">正在加载三维模型…</div>
+        </div>
+
+        <aside class="caption" aria-live="polite">
+          <div class="caption-top">
+            <span class="caption-index" id="caption-index">01 / 06</span>
+            <span class="caption-theme" id="caption-theme">晨雾 · DAWN</span>
+          </div>
+          <h2 id="caption-title">海上基座</h2>
+          <p class="caption-en" id="caption-en">THE FOUNDATION</p>
+          <p class="caption-desc" id="caption-desc"></p>
+          <dl class="caption-meta">
+            <div><dt>成像</dt><dd id="caption-render">Blender 5.3 · Cycles 96 spp · 1920×1080</dd></div>
+            <div><dt>模型</dt><dd id="caption-model">216 缆索 · 三塔 · 九轿厢 · 轨道站 · 配重端</dd></div>
+          </dl>
+        </aside>
+
+        <button class="arrow arrow-prev" id="prev-btn" type="button" aria-label="上一视角">‹</button>
+        <button class="arrow arrow-next" id="next-btn" type="button" aria-label="下一视角">›</button>
+
+        <nav class="view-nav" id="view-nav" aria-label="机位切换"></nav>
+      </section>
+
+      <footer class="footer">
+        <p>
+          离线静帧（照片级 PBR 细节）与 12 秒 1080p60 四镜头发射动画（基座点火 → 低空穿塔跟踪 → 高空/太空缆索跟拍 → 轨道站穿井对接）由 Blender Python 脚本程序化建模
+          （基座 / 三塔 / 216 根缆索 / 九部轿厢 / 轨道船坞 / 配重端）并经 Cycles 渲染；实时模式按需加载同一场景导出的轻量 GLB（无 Draco 压缩），并可在浏览器中完整重演发射流程。非商业同人研究，与电影出品方无隶属关系。
+        </p>
+        <p class="footer-tech">Blender 5.3.0 · Cycles (Metal) · Three.js 0.183 · Vite 7</p>
+      </footer>
+    </main>
+  <!-- data-se-hub-chrome: 合集返回按钮（构建时注入） -->
+<style>
+  #se-back-home{position:fixed;top:10px;left:50%;transform:translateX(-50%);z-index:2147483000;
+    display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;
+    min-width:32px;height:32px;padding:0 9px;border-radius:999px;text-decoration:none;
+    color:#e8f1f7;font:600 12px/1 -apple-system,"PingFang SC","Noto Sans SC",system-ui,sans-serif;letter-spacing:.04em;
+    background:rgba(8,14,20,.45);border:1px solid rgba(180,205,225,.25);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+    box-shadow:0 3px 14px rgba(0,0,0,.3);opacity:.55;overflow:hidden;white-space:nowrap;
+    transition:opacity .2s,background .2s,border-color .2s;cursor:pointer;user-select:none;-webkit-user-select:none;touch-action:none}
+  #se-back-home:hover,#se-back-home:focus-visible{opacity:1;background:rgba(22,34,46,.85);border-color:rgba(255,255,255,.55);outline:none}
+  #se-back-home svg{width:14px;height:14px;flex:none}
+  #se-back-home .se-bh-txt{max-width:0;opacity:0;margin-left:0;transition:max-width .22s ease,opacity .18s ease,margin-left .22s ease}
+  #se-back-home:hover .se-bh-txt,#se-back-home:focus-visible .se-bh-txt{max-width:120px;opacity:1;margin-left:7px}
+</style>
+<a id="se-back-home" href="../../../index.html" aria-label="返回合集首页" title="返回合集首页">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+  <span class="se-bh-txt">合集首页</span>
+</a></body>
+</html>

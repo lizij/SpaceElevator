@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#0a141b" />
+    <meta name="description" content="《流浪地球2》太空电梯同人实时 3D 重建：三塔216缆索、九部轿厢、海上发射基座与同步轨道船坞。" />
+    <title>天穹 TIANQIONG · 太空电梯 3D 重建</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230a1a24'/%3E%3Cpath d='M25 10h14v30l-7 14-7-14z' fill='%239fe8ff'/%3E%3C/svg%3E" />
+    <script type="module" crossorigin src="./assets/index-BKdWlDsB.js"></script>
+    <link rel="modulepreload" crossorigin href="./assets/three-dtvqAGjn.js">
+    <link rel="stylesheet" crossorigin href="./assets/index-D1Eda9Sy.css">
+  </head>
+  <body>
+    <div id="app">
+      <canvas id="scene" aria-label="太空电梯三维场景"></canvas>
+      <div id="scene-flash" aria-hidden="true"></div>
+      <div id="vignette" aria-hidden="true"></div>
+
+      <header class="hud-top">
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true">SE</div>
+          <div class="brand-text">
+            <h1>天穹 <span>TIANQIONG</span></h1>
+            <p>《流浪地球2》太空电梯 · 同人实时 3D 重建</p>
+          </div>
+        </div>
+        <div class="tools" role="toolbar" aria-label="视图工具">
+          <button id="btn-theme" type="button" data-action="theme" title="切换光照主题">
+            <span class="ico" aria-hidden="true">◐</span><span id="theme-label">晨雾</span>
+          </button>
+          <button id="btn-labels" type="button" data-action="labels" class="on" title="显示/隐藏结构标注">标注</button>
+          <button id="btn-orbit" type="button" data-action="autorotate" title="自动环绕">环绕</button>
+          <button id="btn-reset" type="button" data-action="reset" title="复位视角">复位</button>
+          <button id="btn-full" type="button" data-action="fullscreen" title="全屏">全屏</button>
+        </div>
+      </header>
+
+      <aside class="telemetry" id="telemetry" aria-label="场景遥测">
+        <div class="t-head"><span>TELEMETRY</span> 遥测</div>
+        <dl>
+          <div><dt>主塔</dt><dd>3 座</dd></div>
+          <div><dt>缆索</dt><dd>216 根</dd></div>
+          <div><dt>轿厢</dt><dd>9 部</dd></div>
+          <div><dt>当前高度</dt><dd id="t-alt">0 m</dd></div>
+          <div><dt>任务阶段</dt><dd id="t-phase">自由观察</dd></div>
+        </dl>
+      </aside>
+
+      <div id="labels" class="labels" aria-hidden="true"></div>
+
+      <div class="hints">左键拖动旋转 · 滚轮缩放 · 右键平移 · 触屏单指旋转 / 双指缩放</div>
+
+      <nav class="dock" id="dock" aria-label="预设视角">
+        <div class="views" role="tablist" aria-label="视角">
+          <button type="button" data-view="overview" class="active">全景</button>
+          <button type="button" data-view="base">基座</button>
+          <button type="button" data-view="climber">轿厢</button>
+          <button type="button" data-view="station">轨道站</button>
+          <button type="button" data-view="weight">配重端</button>
+        </div>
+        <button class="launch-btn" id="btn-launch" type="button" data-action="launch">
+          <span class="dot" aria-hidden="true"></span>发射演练
+        </button>
+      </nav>
+
+      <section class="launch-panel" id="launch-panel" hidden aria-label="发射演练时间轴">
+        <div class="lp-top">
+          <span class="lp-phase" id="lp-phase">待机待命</span>
+          <span class="lp-alt" id="lp-alt">0 m</span>
+        </div>
+        <div class="lp-bar-wrap">
+          <div class="lp-track"><div class="lp-fill" id="lp-fill"></div></div>
+          <input id="lp-scrub" type="range" min="0" max="48" step="0.05" value="0" aria-label="发射进度" />
+        </div>
+        <div class="lp-actions">
+          <button id="lp-play" type="button" data-action="play">暂停</button>
+          <button id="lp-exit" type="button" data-action="exit">退出演练</button>
+        </div>
+      </section>
+
+      <div id="loading" role="status">
+        <div class="ld-inner">
+          <div class="ld-ring" aria-hidden="true"></div>
+          <div class="ld-title">天穹空间电梯 · 正在构建场景</div>
+          <div class="ld-sub" id="ld-sub">加载程序化材质与几何体…</div>
+        </div>
+      </div>
+    </div>
+  <!-- data-se-hub-chrome: 合集返回按钮（构建时注入） -->
+<style>
+  #se-back-home{position:fixed;top:10px;left:50%;transform:translateX(-50%);z-index:2147483000;
+    display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;
+    min-width:32px;height:32px;padding:0 9px;border-radius:999px;text-decoration:none;
+    color:#e8f1f7;font:600 12px/1 -apple-system,"PingFang SC","Noto Sans SC",system-ui,sans-serif;letter-spacing:.04em;
+    background:rgba(8,14,20,.45);border:1px solid rgba(180,205,225,.25);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+    box-shadow:0 3px 14px rgba(0,0,0,.3);opacity:.55;overflow:hidden;white-space:nowrap;
+    transition:opacity .2s,background .2s,border-color .2s;cursor:pointer;user-select:none;-webkit-user-select:none;touch-action:none}
+  #se-back-home:hover,#se-back-home:focus-visible{opacity:1;background:rgba(22,34,46,.85);border-color:rgba(255,255,255,.55);outline:none}
+  #se-back-home svg{width:14px;height:14px;flex:none}
+  #se-back-home .se-bh-txt{max-width:0;opacity:0;margin-left:0;transition:max-width .22s ease,opacity .18s ease,margin-left .22s ease}
+  #se-back-home:hover .se-bh-txt,#se-back-home:focus-visible .se-bh-txt{max-width:120px;opacity:1;margin-left:7px}
+</style>
+<a id="se-back-home" href="../../../index.html" aria-label="返回合集首页" title="返回合集首页">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+  <span class="se-bh-txt">合集首页</span>
+</a></body>
+</html>

@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#0b1216" />
+    <link rel="icon" type="image/svg+xml" href="./mark.svg" />
+    <title>天梯档案 · 太空电梯观测台</title>
+    <script type="module" crossorigin src="./assets/index-BXu4RXrP.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-B1htcBHo.css">
+  </head>
+  <body>
+    <header class="mast">
+      <div class="brand">
+        <img src="./mark.svg" alt="" />
+        <div><b>天梯档案</b><small>ELEVATOR ARCHIVE</small></div>
+      </div>
+      <span class="mast-divider"></span><span class="brand-meta">联合政府工程数据库 <i>/</i> UEG</span>
+      <nav>
+        <button class="nav active" id="observe"><span data-icon="cube"></span>模型观测</button
+        ><button class="nav" id="archive"><span data-icon="archive"></span>工程档案</button>
+      </nav>
+      <div class="online"><i></i> 系统在线</div>
+      <button class="help" id="help" aria-label="操作指南" title="操作指南">
+        <span data-icon="help"></span>
+      </button>
+    </header>
+    <main id="stage" aria-label="太空电梯三维观测台">
+      <canvas id="view" tabindex="0" aria-label="太空电梯三维模型，可拖动、缩放与平移"></canvas>
+      <div class="shade"></div>
+      <section class="intro">
+        <div class="overline"><i></i> MEGASTRUCTURE SERIES <span>/ 001</span></div>
+        <h1>太空电梯</h1>
+        <div class="english-title">SPACE ELEVATOR</div>
+        <div class="tags">
+          <span class="film-tag">流浪地球 Ⅱ</span><span class="model-tag"><i></i> 3D 交互模型</span>
+        </div>
+        <p class="description">锚定赤道海域，连接地表与同步轨道。<br />一座通往九万公里高空的超级工程。</p>
+        <div class="specs">
+          <div class="spec-head"><span>工程参数</span><small>SPECIFICATIONS</small></div>
+          <dl>
+            <div>
+              <dt>电梯全长</dt>
+              <dd>90,000 <small>km</small></dd>
+            </div>
+            <div>
+              <dt>基座直径</dt>
+              <dd>3.0 <small>km</small></dd>
+            </div>
+            <div>
+              <dt>碳纳米缆绳</dt>
+              <dd>216 <small>根</small></dd>
+            </div>
+          </dl>
+        </div>
+      </section>
+      <div class="feed"><i></i> LIVE VIEW <b></b> CAM <span id="cam-no">01</span></div>
+      <button id="launch" class="launch-control" disabled>
+        <span class="play-symbol">▶</span><span>发射跟拍 <small>LAUNCH SEQUENCE</small></span
+        ><span>↗</span>
+      </button>
+      <div id="cloud-veil" aria-hidden="true"></div>
+      <section id="flight-hud" aria-label="发射航程" hidden>
+        <div class="overline"><i></i> FLIGHT RECORDER <span>/ SEV–03</span></div>
+        <h2 id="flight-phase" aria-live="polite"></h2>
+        <div class="altimeter"><span id="flight-alt"></span><small> km</small></div>
+        <p>相对发射点高度 · 时间与远程距离压缩演示</p>
+      </section>
+      <div id="transport" hidden>
+        <div class="transport-top">
+          <span>● &nbsp; 轿厢跟拍</span><output id="flight-clock"></output
+          ><button id="stop-flight">退出跟拍 ×</button>
+        </div>
+        <div class="transport-controls">
+          <button id="play-flight" aria-label="暂停">暂停</button
+          ><input type="range" id="flight-time" min="0" step="0.05" value="0" aria-label="航程进度" />
+        </div>
+        <div class="stops">
+          <span>海上基座</span><span>同步轨道 · 36,000 km</span><span>配重端 · 90,000 km</span>
+        </div>
+      </div>
+      <div id="labels" aria-hidden="true"></div>
+      <div class="tools" aria-label="模型工具">
+        <button id="rotate" aria-label="自动环绕" aria-pressed="false" data-tip="自动环绕">
+          <span data-icon="orbit"></span>
+        </button>
+        <button id="label-toggle" aria-label="结构标注" aria-pressed="true" data-tip="结构标注">
+          <span data-icon="tag"></span>
+        </button>
+        <span class="tool-rule"></span
+        ><button id="plus" aria-label="放大" data-tip="放大"><span data-icon="plus"></span></button
+        ><button id="minus" aria-label="缩小" data-tip="缩小"><span data-icon="minus"></span></button>
+        <button id="reset" aria-label="复位视角" data-tip="复位视角"><span data-icon="reset"></span></button>
+      </div>
+      <div class="stage-foot">
+        <span class="stage-coordinate"
+          ><span data-icon="pin"></span> 加蓬 · 利伯维尔 <i>/</i> LIBREVILLE, GABON</span
+        ><span class="operation"
+          ><span data-icon="mouse"></span
+          ><span class="mouse-hint">拖动旋转 <i>·</i> 滚轮缩放 <i>·</i> 右键平移</span
+          ><span class="touch-hint">单指旋转 · 双指缩放和平移</span></span
+        ><button class="expand" id="expand" title="全屏观测" aria-label="全屏观测">
+          <span data-icon="expand"></span>
+        </button>
+      </div>
+      <div id="loading" role="status"><i></i> 正在构建观测场景…</div>
+    </main>
+    <section class="view-deck" aria-label="预设观测视角">
+      <div class="deck-title">
+        <div class="kicker"><i></i> CAMERA PRESETS</div>
+        <h2>观测视角</h2>
+        <p><strong id="current-count">01</strong> <span>/ 03</span></p>
+      </div>
+      <div class="cards">
+        <button class="card selected" data-view="0" aria-pressed="true">
+          <div class="thumb" data-drawing="0"></div>
+          <div class="card-copy"><small>VIEW 01</small><b>基座全景</b><em>BASE OVERVIEW</em></div>
+          <i class="card-status"></i>
+        </button>
+        <button class="card" data-view="1" aria-pressed="false">
+          <div class="thumb" data-drawing="1"></div>
+          <div class="card-copy"><small>VIEW 02</small><b>发射平台</b><em>LAUNCH PLATFORM</em></div>
+          <i class="card-status"></i>
+        </button>
+        <button class="card" data-view="2" aria-pressed="false">
+          <div class="thumb" data-drawing="2"></div>
+          <div class="card-copy"><small>VIEW 03</small><b>运输轿厢</b><em>TRANSPORT CABIN</em></div>
+          <i class="card-status"></i>
+        </button>
+      </div>
+    </section>
+    <footer>
+      <span><i></i> UEG <b>/</b> SPACE ELEVATOR PROGRAM</span
+      ><span>工程可视化终端 <b>//</b> ARCHIVE NO. SE–001</span>
+    </footer>
+    <dialog id="sheet">
+      <div class="dialog-top">
+        <span class="kicker" id="dialog-kicker"></span
+        ><button id="close" class="help" aria-label="关闭"><span data-icon="close"></span></button>
+      </div>
+      <div id="sheet-body"></div>
+    </dialog>
+  <!-- data-se-hub-chrome: 合集返回按钮（构建时注入） -->
+<style>
+  #se-back-home{position:fixed;top:10px;left:50%;transform:translateX(-50%);z-index:2147483000;
+    display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;
+    min-width:32px;height:32px;padding:0 9px;border-radius:999px;text-decoration:none;
+    color:#e8f1f7;font:600 12px/1 -apple-system,"PingFang SC","Noto Sans SC",system-ui,sans-serif;letter-spacing:.04em;
+    background:rgba(8,14,20,.45);border:1px solid rgba(180,205,225,.25);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+    box-shadow:0 3px 14px rgba(0,0,0,.3);opacity:.55;overflow:hidden;white-space:nowrap;
+    transition:opacity .2s,background .2s,border-color .2s;cursor:pointer;user-select:none;-webkit-user-select:none;touch-action:none}
+  #se-back-home:hover,#se-back-home:focus-visible{opacity:1;background:rgba(22,34,46,.85);border-color:rgba(255,255,255,.55);outline:none}
+  #se-back-home svg{width:14px;height:14px;flex:none}
+  #se-back-home .se-bh-txt{max-width:0;opacity:0;margin-left:0;transition:max-width .22s ease,opacity .18s ease,margin-left .22s ease}
+  #se-back-home:hover .se-bh-txt,#se-back-home:focus-visible .se-bh-txt{max-width:120px;opacity:1;margin-left:7px}
+</style>
+<a id="se-back-home" href="../../../index.html" aria-label="返回合集首页" title="返回合集首页">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+  <span class="se-bh-txt">合集首页</span>
+</a></body>
+</html>
